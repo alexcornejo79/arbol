@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Árbol Genealógico — Familia Cornejo Piña</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --parchment: #f4ebd9;
+      --parchment-dark: #e6d5b8;
+      --ink: #2c2118;
+      --ink-soft: #5c4938;
+      --gold: #a67c37;
+      --gold-light: #d4b26a;
+      --burgundy: #6e2c26;
+      --forest: #2f4a3a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(166, 124, 55, 0.14), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(110, 44, 38, 0.12), transparent 45%),
+        linear-gradient(145deg, #2b2017 0%, #1c140e 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-editorial {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* Pergamino y marco dorado */
+    .atlas-page {
+      background:
+        radial-gradient(ellipse at top left, rgba(255, 250, 238, 0.85), rgba(244, 235, 217, 0.96) 55%, rgba(226, 206, 173, 0.98) 100%);
+      box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.45),
+        inset 0 0 0 1px rgba(166, 124, 55, 0.45),
+        inset 0 0 40px rgba(122, 88, 42, 0.16);
+      border-radius: 16px;
+      position: relative;
+    }
+
+    .atlas-page::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border: 1.5px solid rgba(166, 124, 55, 0.55);
+      border-radius: 12px;
+      pointer-events: none;
+    }
+
+    /* Animación de paso de página tipo libro */
+    @keyframes pageTurnIn {
+      0% {
+        opacity: 0;
+        transform: perspective(1400px) rotateY(-8deg) translateX(18px);
+      }
+      100% {
+        opacity: 1;
+        transform: perspective(1400px) rotateY(0deg) translateX(0);
+      }
+    }
+
+    .page-turn {
+      animation: pageTurnIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Medallón camafeo */
+    .cameo {
+      width: 68px;
+      height: 68px;
+      border-radius: 9999px;
+      border: 2.5px solid var(--gold);
+      box-shadow: inset 0 0 0 2px #fdf8ee, 0 4px 10px rgba(44, 33, 24, 0.18);
+      background: linear-gradient(135deg, #efe2c8, #d6be92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .cameo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Conectores del diagrama de árbol */
+    .tree-children {
+      position: relative;
+      padding-left: 1.5rem;
+      margin-left: 0.75rem;
+      border-left: 1.5px solid rgba(166, 124, 55, 0.65);
+    }
+
+    .tree-node {
+      position: relative;
+    }
+
+    .tree-node::before {
+      content: "";
+      position: absolute;
+      left: -1.5rem;
+      top: 2.1rem;
+      width: 1.5rem;
+      height: 1.5px;
+      background: rgba(166, 124, 55, 0.65);
+    }
+
+    .btn-vintage {
+      background: linear-gradient(180deg, #fbf4e4, #e7d4b3);
+      border: 1px solid rgba(166, 124, 55, 0.7);
+      color: var(--ink);
+      transition: all 0.2s ease;
+    }
+
+    .btn-vintage:hover {
+      background: linear-gradient(180deg, #fffaf0, #dcc295);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(44, 33, 24, 0.15);
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #b88b3f, #865f22);
+      color: #fdf8ee;
+      border: 1px solid #5e4012;
+      transition: all 0.2s ease;
+    }
+
+    .btn-gold:hover {
+      filter: brightness(1.07);
+    }
+
+    .badge-ex {
+      background: rgba(110, 44, 38, 0.12);
+      color: #6e2c26;
+      border: 1px solid rgba(110, 44, 38, 0.35);
+    }
+
+    .badge-union {
+      background: rgba(47, 74, 58, 0.12);
+      color: #2f4a3a;
+      border: 1px solid rgba(47, 74, 58, 0.32);
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-6 md:p-8">
+  <div class="max-w-7xl mx-auto space-y-4">
+    <!-- Encabezado superior y navegación de láminas -->
+    <header class="atlas-page p-4 sm:p-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-[#a67c37]/35 pb-4">
+        <div class="flex items-start sm:items-center gap-3">
+          <!-- Ornamento botánico SVG -->
+          <svg class="w-11 h-11 text-[#8f6727] shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <circle cx="32" cy="32" r="28" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3" />
+            <path d="M32 10C26 20 26 28 32 34C38 28 38 20 32 10Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.4" />
+            <path d="M16 38C24 36 30 40 32 48C24 48 18 44 16 38Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.4" />
+            <path d="M48 38C40 36 34 40 32 48C40 48 46 44 48 38Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.4" />
+            <path d="M32 34V54" stroke="currentColor" stroke-width="1.5" />
+          </svg>
+          <div>
+            <p class="text-xs uppercase tracking-[0.25em] text-[#8f6727] font-semibold">Atlas Genealógico Familiar</p>
+            <h1 class="text-2xl sm:text-3xl font-bold text-[#2c2118] leading-tight">
+              Árbol Genealógico — Familia Cornejo Piña
+            </h1>
+            <p class="text-sm text-[#5c4938] italic">
+              Fuente de verdad: <span id="statsSummary">Cargando registro...</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Buscador y acciones -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative flex-1 sm:flex-initial min-w-[210px]">
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="Buscar nombre, apellido o ID..."
+              class="w-full rounded-lg bg-[#fdf8ee] border border-[#a67c37]/60 px-3 py-2 text-sm text-[#2c2118] focus:outline-none focus:ring-2 focus:ring-[#a67c37]"
+            />
+            <div id="searchResults" class="hidden absolute left-0 right-0 mt-1 bg-[#fdf8ee] border border-[#a67c37] rounded-lg shadow-xl z-40 max-h-72 overflow-y-auto"></div>
+          </div>
+          <button id="copyLinkBtn" class="btn-vintage rounded-lg px-3 py-2 text-sm font-semibold">
+            Copiar enlace
+          </button>
+          <button id="openShareModalBtn" class="btn-gold rounded-lg px-3 py-2 text-sm font-semibold">
+            Compartir con la familia
+          </button>
+        </div>
+      </div>
+
+      <!-- Pestañas de láminas -->
+      <nav id="plateNav" class="mt-4 flex flex-wrap gap-2" aria-label="Láminas del atlas"></nav>
+
+      <!-- Breadcrumb / Historial -->
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[#5c4938]">
+        <div id="breadcrumbBar" class="flex flex-wrap items-center gap-1.5"></div>
+        <div class="flex items-center gap-2">
+          <button id="expandAllBtn" class="btn-vintage rounded px-2.5 py-1 text-xs font-semibold">Expandir sub-ramas</button>
+          <button id="collapseAllBtn" class="btn-vintage rounded px-2.5 py-1 text-xs font-semibold">Colapsar sub-ramas</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Contenedor principal de la lámina activa -->
+    <main id="atlasStage" class="atlas-page p-5 sm:p-8 page-turn"></main>
+  </div>
+
+  <!-- Modal de ficha editable / retrato -->
+  <div id="personModal" class="hidden fixed inset-0 bg-black/65 z-50 flex items-center justify-center p-4">
+    <div class="atlas-page w-full max-w-xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4 border-b border-[#a67c37]/35 pb-3">
+        <div class="flex items-center gap-3">
+          <div id="modalCameo" class="cameo"></div>
+          <div>
+            <span id="modalId" class="text-xs font-bold uppercase tracking-widest text-[#8f6727]"></span>
+            <h3 id="modalName" class="text-xl font-bold text-[#2c2118]"></h3>
+            <p id="modalMeta" class="text-sm text-[#5c4938] italic"></p>
+          </div>
+        </div>
+        <button id="closeModalBtn" class="btn-vintage rounded-lg px-3 py-1 text-sm font-bold">✕</button>
+      </div>
+
+      <div id="modalRelations" class="text-sm text-[#2c2118] bg-[#fdf8ee]/80 border border-[#a67c37]/35 rounded-lg p-3 space-y-1"></div>
+
+      <form id="photoForm" class="space-y-3">
+        <div>
+          <label class="block text-sm font-semibold text-[#2c2118] mb-1">URL de fotografía (Google Drive directo o enlace público)</label>
+          <input id="photoUrlInput" type="url" placeholder="https://..." class="w-full rounded-lg bg-[#fdf8ee] border border-[#a67c37]/60 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-[#2c2118] mb-1">O subir imagen local (guardada en este navegador)</label>
+          <input id="photoFileInput" type="file" accept="image/*" class="w-full text-sm text-[#5c4938]" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-semibold text-[#2c2118] mb-1">Fecha / Lugar de nacimiento</label>
+            <input id="birthInput" type="text" placeholder="Ej. Río Caribe, Sucre" class="w-full rounded-lg bg-[#fdf8ee] border border-[#a67c37]/60 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-[#2c2118] mb-1">Notas genealógicas</label>
+            <input id="notesInput" type="text" placeholder="Observaciones..." class="w-full rounded-lg bg-[#fdf8ee] border border-[#a67c37]/60 px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div class="flex flex-wrap justify-between items-center gap-2 pt-2">
+          <button type="button" id="clearPhotoBtn" class="btn-vintage rounded-lg px-3 py-2 text-sm text-[#6e2c26] font-semibold">
+            Quitar foto / restaurar
+          </button>
+          <div class="flex gap-2">
+            <button type="button" id="cancelModalBtn" class="btn-vintage rounded-lg px-4 py-2 text-sm font-semibold">Cancelar</button>
+            <button type="submit" class="btn-gold rounded-lg px-4 py-2 text-sm font-semibold">Guardar ficha</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Compartir con la familia -->
+  <div id="shareModal" class="hidden fixed inset-0 bg-black/65 z-50 flex items-center justify-center p-4">
+    <div class="atlas-page w-full max-w-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-[#a67c37]/35 pb-3">
+        <h3 class="text-xl font-bold text-[#2c2118]">Compartir este atlas con la familia</h3>
+        <button id="closeShareModalBtn" class="btn-vintage rounded-lg px-3 py-1 text-sm font-bold">✕</button>
+      </div>
+      <div class="space-y-3 text-sm text-[#2c2118] leading-relaxed">
+        <p>Este archivo HTML es <strong>100% autocontenido</strong>: incluye todas las láminas, diagramas y retratos guardados localmente. Para que tus familiares lo abran desde cualquier teléfono o computadora:</p>
+        <div class="bg-[#fdf8ee] border border-[#a67c37]/40 rounded-lg p-3 space-y-1">
+          <p class="font-bold text-[#8f6727]">1. GitHub Pages (recomendado, gratis y permanente)</p>
+          <p>Crea un repositorio público, sube este archivo como <code class="bg-[#e6d5b8] px-1 rounded">index.html</code> y activa <em>Settings → Pages → Deploy from branch</em>.</p>
+        </div>
+        <div class="bg-[#fdf8ee] border border-[#a67c37]/40 rounded-lg p-3 space-y-1">
+          <p class="font-bold text-[#8f6727]">2. Netlify Drop</p>
+          <p>Arrastra la carpeta que contiene el HTML a <em>app.netlify.com/drop</em> y obtendrás un enlace listo para enviar por WhatsApp.</p>
+        </div>
+        <div class="bg-[#fdf8ee] border border-[#a67c37]/40 rounded-lg p-3 space-y-1">
+          <p class="font-bold text-[#8f6727]">3. Google Drive (vista rápida)</p>
+          <p>Sube el archivo a tu carpeta familiar junto con la hoja <em>Árbol Genealógico - Familia Cornejo Piña</em> y comparte el enlace de lectura.</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-[#a67c37]/30">
+        <button id="exportJsonBtn" class="btn-vintage rounded-lg px-3 py-2 text-sm font-semibold">Exportar fotos/notas (JSON)</button>
+        <button id="resetStorageBtn" class="btn-vintage rounded-lg px-3 py-2 text-sm text-[#6e2c26] font-semibold">Restablecer cambios locales</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de notificación -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-[#2c2118] text-[#fdf8ee] border border-[#d4b26a] px-4 py-2.5 rounded-lg shadow-2xl text-sm"></div>
+
+  <script>
+    /**
+     * Base de datos genealógica consolidada — Familia Cornejo Piña
+     * Respetando ortografía acordada: "Fagundez" con Z y "Gómes" con S.
+     */
+    const PEOPLE = {
+      P001: { id: "P001", name: "Alexander José Cornejo Piña", gen: "Gen 0", branch: "Troncal", notes: "Sujeto principal del atlas genealógico." },
+      P002: { id: "P002", name: "Pedro Cornejo Rojas", gen: "Gen -1", branch: "Paterna", notes: "Padre de Alexander; hijo de Joaquín Cornejo Lugo y Zoila Rosa Rojas." },
+      P003: { id: "P003", name: "María Rosario Piña Fagundez", gen: "Gen -1", branch: "Materna", notes: "Madre de Alexander; hija de Pedro José Piña Ramírez y Valerina Fagundez Díaz." },
+      P004: { id: "P004", name: "Zoiret Carolina Cornejo Piña", gen: "Gen 0", branch: "Troncal", notes: "Hermana de Alexander; unida con Daniel Alexander Villegas Hidalgo." },
+      P005: { id: "P005", name: "Ivonne Josefina Noriega Moya", gen: "Gen 0", branch: "Troncal", notes: "Pareja de Alexander José Cornejo Piña." },
+      P006: { id: "P006", name: "María Alexandra Cornejo Noriega", gen: "Gen +1", branch: "Troncal", notes: "Hija de Alexander e Ivonne." },
+      P007: { id: "P007", name: "Hivonys Alejandra Cornejo Noriega", gen: "Gen +1", branch: "Troncal", notes: "Hija de Alexander e Ivonne." },
+
+      P008: { id: "P008", name: "Joaquín Cornejo Lugo", gen: "Gen -2", branch: "Paterna", notes: "Abuelo paterno. Ex-pareja de Zoila Rosa Rojas; unido luego con Cristina Mieres." },
+      P009: { id: "P009", name: "Zoila Rosa Rojas", gen: "Gen -2", branch: "Paterna", notes: "Abuela paterna. Ex-pareja de Joaquín Cornejo Lugo; unida luego con Gonzalo Aguirre." },
+      P010: { id: "P010", name: "José Joaquín Cornejo Rojas", gen: "Gen -1", branch: "Paterna", notes: "Tío paterno; unido con Marielena Pérez." },
+      P011: { id: "P011", name: "Eduardo Cornejo Rojas", gen: "Gen -1", branch: "Paterna", notes: "Tío paterno; unido con Zamari Camejo." },
+      P012: { id: "P012", name: "Yelit del Carmen Cornejo Rojas", gen: "Gen -1", branch: "Paterna", notes: "Tía paterna; unida con José Ángel Medina." },
+      P013: { id: "P013", name: "Carmen Ramona Cornejo Rojas", gen: "Gen -1", branch: "Paterna", notes: "Tía paterna; unida con Luis Gómes." },
+
+      P014: { id: "P014", name: "Cristina Mieres", gen: "Gen -2", branch: "Mieres", notes: "Segunda unión de Joaquín Cornejo Lugo." },
+      P015: { id: "P015", name: "Rossi Cornejo Mieres", gen: "Gen -1", branch: "Mieres", notes: "Media tía paterna." },
+      P016: { id: "P016", name: "Yennair Cornejo Mieres", gen: "Gen -1", branch: "Mieres", notes: "Media tía paterna; unida con Antonio Fernando Jardim Goncalves." },
+      P017: { id: "P017", name: "Nixon Cornejo Mieres", gen: "Gen -1", branch: "Mieres", notes: "Medio tío paterno." },
+      P018: { id: "P018", name: "Henry Cornejo Mieres", gen: "Gen -1", branch: "Mieres", notes: "Medio tío paterno." },
+      P019: { id: "P019", name: "Gonzalo Aguirre", gen: "Gen -2", branch: "Aguirre", notes: "Segunda unión de Zoila Rosa Rojas." },
+      P020: { id: "P020", name: "Luz Mary Aguirre Rojas", gen: "Gen -1", branch: "Aguirre", notes: "Media tía paterna." },
+
+      P021: { id: "P021", name: "Pedro José Piña Ramírez", gen: "Gen -2", branch: "Materna", notes: "Abuelo materno; pareja de Valerina Fagundez Díaz." },
+      P022: { id: "P022", name: "Valerina Fagundez Díaz", gen: "Gen -2", branch: "Materna", notes: "Abuela materna; hija de Guillermo Fagundez y Cruz Alejandra Díaz de Fagundes." },
+      P023: { id: "P023", name: "José Eduardo Piña Fagundez", gen: "Gen -1", branch: "Materna", notes: "Tío materno." },
+
+      P024: { id: "P024", name: "Guillermo Fagundez", gen: "Gen -3", branch: "Fagundez Díaz", notes: "Bisabuelo materno; esposo de Cruz Alejandra Díaz de Fagundes." },
+      P025: { id: "P025", name: "Cruz Alejandra Díaz de Fagundes", gen: "Gen -3", branch: "Fagundez Díaz", notes: "Bisabuela materna; esposa de Guillermo Fagundez." },
+      P026: { id: "P026", name: "Agustín Fagundez Díaz", gen: "Gen -2", branch: "Fagundez Díaz", notes: "Hermano de Valerina Fagundez Díaz." },
+      P027: { id: "P027", name: "Ubensa Fagundez Díaz", gen: "Gen -2", branch: "Fagundez Díaz", notes: "Hermana de Valerina Fagundez Díaz." },
+      P028: { id: "P028", name: "Ema Fagundez Díaz", gen: "Gen -2", branch: "Fagundez Díaz", notes: "Hermana de Valerina Fagundez Díaz." },
+      P029: { id: "P029", name: "Irma Fagundez Díaz", gen: "Gen -2", branch: "Fagundez Díaz", notes: "Hermana de Valerina Fagundez Díaz." },
+      P030: { id: "P030", name: "Cruz Elisa Fagundez Díaz", gen: "Gen -2", branch: "Fagundez Díaz", notes: "Hermana de Valerina Fagundez Díaz." },
+
+      P031: { id: "P031", name: "Pedro Alberto Fagundez", gen: "Gen -1", branch: "Fagundez Díaz", notes: "Hijo de Cruz Elisa; 1.ª unión con Alicia Soto, 2.ª con Rubys Cabello." },
+      P032: { id: "P032", name: "Sara Fagundez", gen: "Gen -1", branch: "Fagundez Díaz", notes: "Hija de Cruz Elisa; unida con Cruz Caraballo." },
+      P033: { id: "P033", name: "William Nolasco Fagundez", gen: "Gen -1", branch: "Fagundez Díaz", notes: "Hijo de Cruz Elisa Fagundez Díaz." },
+      P034: { id: "P034", name: "José Gregorio Fagundez", gen: "Gen -1", branch: "Fagundez Díaz", notes: "Hijo de Irma Fagundez Díaz." },
+      P035: { id: "P035", name: "Katy Fagundez", gen: "Gen -1", branch: "Fagundez Díaz", notes: "Hija de Ema Fagundez Díaz; unida con Rigoberto." },
+      P036: { id: "P036", name: "César Fagundez", gen: "Gen -1", branch: "Fagundez Díaz", notes: "Hijo de Ubensa Fagundez Díaz." },
+
+      P037: { id: "P037", name: "Alicia Soto", gen: "Gen -1", branch: "Fagundez Díaz", notes: "Primera unión de Pedro Alberto Fagundez." },
+      P038: { id: "P038", name: "Pedro Alberto Fagundez Soto", gen: "Gen 0", branch: "Fagundez Díaz", notes: "Hijo de Pedro Alberto Fagundez y Alicia Soto." },
+      P039: { id: "P039", name: "Yudith Fagundez Soto", gen: "Gen 0", branch: "Fagundez Díaz", notes: "Hija de Pedro Alberto Fagundez y Alicia Soto." },
+      P040: { id: "P040", name: "Guillermo Fagundez Soto", gen: "Gen 0", branch: "Fagundez Díaz", notes: "Hijo de Pedro Alberto Fagundez y Alicia Soto." },
+      P041: { id: "P041", name: "Rubys Cabello", gen: "Gen -1", branch: "Fagundez Díaz", notes: "Segunda unión de Pedro Alberto Fagundez." },
+      P042: { id: "P042", name: "Pedro Fagundez Cabello", gen: "Gen 0", branch: "Fagundez Díaz", notes: "Hijo de Pedro Alberto Fagundez y Rubys Cabello." },
+      P043: { id: "P043", name: "Indira Fagundez Cabello", gen: "Gen 0", branch: "Fagundez Díaz", notes: "Hija de Pedro Alberto Fagundez y Rubys Cabello." },
+      P044: { id: "P044", name: "Sadet Fagundez Cabello", gen: "Gen 0", branch: "Fagundez Díaz", notes: "Hija de Pedro Alberto Fagundez y Rubys Cabello." },
+      P045: { id: "P045", name: "Cruz Caraballo", gen: "Gen -1", branch: "Fagundez Díaz", notes: "Unión con Sara Fagundez." },
+      P046: { id: "P046", name: "Nohelia Caraballo Fagundez", gen: "Gen 0", branch: "Fagundez Díaz", notes: "Hija de Cruz Caraballo y Sara Fagundez." },
+      P047: { id: "P047", name: "Neomar Caraballo Fagundez", gen: "Gen 0", branch: "Fagundez Díaz", notes: "Hijo de Cruz Caraballo y Sara Fagundez." },
+      P048: { id: "P048", name: "Rigoberto", gen: "Gen -1", branch: "Fagundez Díaz", notes: "Unión con Katy Fagundez." },
+      P049: { id: "P049", name: "Rigoberto Fagundez", gen: "Gen 0", branch: "Fagundez Díaz", notes: "Hijo de Rigoberto y Katy Fagundez." },
+
+      P050: { id: "P050", name: "Marielena Pérez", gen: "Gen -1", branch: "Paterna", notes: "Pareja de José Joaquín Cornejo Rojas." },
+      P051: { id: "P051", name: "Francisco Javier Cornejo Pérez", gen: "Gen 0", branch: "Paterna", notes: "Hijo de José Joaquín Cornejo Rojas y Marielena Pérez." },
+      P052: { id: "P052", name: "Federico Andrés Cornejo Pérez", gen: "Gen 0", branch: "Paterna", notes: "Hijo de José Joaquín Cornejo Rojas y Marielena Pérez." },
+      P053: { id: "P053", name: "Andrea Eugenia Cornejo Pérez", gen: "Gen 0", branch: "Paterna", notes: "Hija de José Joaquín Cornejo Rojas y Marielena Pérez." },
+      P054: { id: "P054", name: "Zamari Camejo", gen: "Gen -1", branch: "Paterna", notes: "Pareja de Eduardo Cornejo Rojas." },
+      P055: { id: "P055", name: "Javier Eduardo Cornejo Camejo", gen: "Gen 0", branch: "Paterna", notes: "Hijo de Eduardo Cornejo Rojas y Zamari Camejo." },
+      P056: { id: "P056", name: "María Victoria Cornejo Camejo", gen: "Gen 0", branch: "Paterna", notes: "Hija de Eduardo Cornejo Rojas y Zamari Camejo." },
+      P057: { id: "P057", name: "José Ángel Medina", gen: "Gen -1", branch: "Paterna", notes: "Pareja de Yelit del Carmen Cornejo Rojas." },
+      P058: { id: "P058", name: "Luis Gómes", gen: "Gen -1", branch: "Paterna", notes: "Apellido de origen portugués (Gómes con S). Pareja de Carmen Ramona Cornejo Rojas." },
+      P059: { id: "P059", name: "Luis Alejandro Gómes Cornejo", gen: "Gen 0", branch: "Paterna", notes: "Hijo de Luis Gómes y Carmen Ramona Cornejo Rojas." },
+      P060: { id: "P060", name: "Andreína Gómes Cornejo", gen: "Gen 0", branch: "Paterna", notes: "Hija de Luis Gómes y Carmen Ramona Cornejo Rojas." },
+      P061: { id: "P061", name: "Luz Anyelit Gómes Cornejo", gen: "Gen 0", branch: "Paterna", notes: "Hija de Luis Gómes y Carmen Ramona Cornejo Rojas." },
+
+      P062: { id: "P062", name: "Manuel Alejandro Arias Cornejo", gen: "Gen 0", branch: "Mieres", notes: "Hijo de Rossi Cornejo Mieres." },
+      P063: { id: "P063", name: "María José Contreras Cornejo", gen: "Gen 0", branch: "Mieres", notes: "Hija de Rossi Cornejo Mieres." },
+      P064: { id: "P064", name: "Antonio Fernando Jardim Goncalves", gen: "Gen -1", branch: "Mieres", notes: "Unión con Yennair Cornejo Mieres." },
+      P065: { id: "P065", name: "María Angélica Jardim Cornejo", gen: "Gen 0", branch: "Mieres", notes: "Hija de Antonio Fernando Jardim Goncalves y Yennair Cornejo Mieres." },
+      P066: { id: "P066", name: "Joaquín Jardim Cornejo", gen: "Gen 0", branch: "Mieres", notes: "Hijo de Antonio Fernando Jardim Goncalves y Yennair Cornejo Mieres." },
+
+      P067: { id: "P067", name: "Daniel Alexander Villegas Hidalgo", gen: "Gen 0", branch: "Troncal", notes: "Pareja de Zoiret Carolina Cornejo Piña." },
+      P068: { id: "P068", name: "Dayret Mitzay Villegas Cornejo", gen: "Gen +1", branch: "Troncal", notes: "Hija de Daniel Alexander Villegas Hidalgo y Zoiret Carolina Cornejo Piña." },
+      P069: { id: "P069", name: "Danyret Melanny Villegas Cornejo", gen: "Gen +1", branch: "Troncal", notes: "Hija de Daniel Alexander Villegas Hidalgo y Zoiret Carolina Cornejo Piña." },
+      P070: { id: "P070", name: "Derek Alejandro Villegas Cornejo", gen: "Gen +1", branch: "Troncal", notes: "Hijo de Daniel Alexander Villegas Hidalgo y Zoiret Carolina Cornejo Piña." },
+
+      P071: { id: "P071", name: "Innoys Veneidys Mata Fagundez", gen: "Gen +1", branch: "Fagundez Díaz", notes: "Hija de Yudith Fagundez Soto." },
+      P072: { id: "P072", name: "Yoneidys Nathaly Mata Fagundez", gen: "Gen +1", branch: "Fagundez Díaz", notes: "Hija de Yudith Fagundez Soto." },
+      P073: { id: "P073", name: "Antonio José Galantón Mora", gen: "Gen 0", branch: "Fagundez Díaz", notes: "Pareja de Yudith Fagundez Soto." },
+      P074: { id: "P074", name: "Christopher Galantón Fagundez", gen: "Gen +1", branch: "Fagundez Díaz", notes: "Hijo de Antonio José Galantón Mora y Yudith Fagundez Soto." }
+    };
+
+    const RELATIONS = [
+      ["P001", "Pareja de", "P005"], ["P002", "Padre de", "P001"], ["P003", "Madre de", "P001"],
+      ["P002", "Padre de", "P004"], ["P003", "Madre de", "P004"], ["P001", "Padre de", "P006"],
+      ["P005", "Madre de", "P006"], ["P001", "Padre de", "P007"], ["P005", "Madre de", "P007"],
+      ["P008", "Ex-pareja de", "P009"], ["P008", "Padre de", "P002"], ["P009", "Madre de", "P002"],
+      ["P008", "Padre de", "P010"], ["P009", "Madre de", "P010"], ["P008", "Padre de", "P011"],
+      ["P009", "Madre de", "P011"], ["P008", "Padre de", "P012"], ["P009", "Madre de", "P012"],
+      ["P008", "Padre de", "P013"], ["P009", "Madre de", "P013"],
+      ["P008", "Pareja de", "P014"], ["P008", "Padre de", "P015"], ["P014", "Madre de", "P015"],
+      ["P008", "Padre de", "P016"], ["P014", "Madre de", "P016"], ["P008", "Padre de", "P017"],
+      ["P014", "Madre de", "P017"], ["P008", "Padre de", "P018"], ["P014", "Madre de", "P018"],
+      ["P009", "Pareja de", "P019"], ["P019", "Padre de", "P020"], ["P009", "Madre de", "P020"],
+      ["P021", "Pareja de", "P022"], ["P021", "Padre de", "P003"], ["P022", "Madre de", "P003"],
+      ["P021", "Padre de", "P023"], ["P022", "Madre de", "P023"],
+      ["P024", "Pareja de", "P025"], ["P024", "Padre de", "P022"], ["P025", "Madre de", "P022"],
+      ["P024", "Padre de", "P026"], ["P025", "Madre de", "P026"], ["P024", "Padre de", "P027"],
+      ["P025", "Madre de", "P027"], ["P024", "Padre de", "P028"], ["P025", "Madre de", "P028"],
+      ["P024", "Padre de", "P029"], ["P025", "Madre de", "P029"], ["P024", "Padre de", "P030"],
+      ["P025", "Madre de", "P030"],
+      ["P030", "Madre de", "P031"], ["P030", "Madre de", "P032"], ["P030", "Madre de", "P033"],
+      ["P029", "Madre de", "P034"], ["P028", "Madre de", "P035"], ["P027", "Madre de", "P036"],
+      ["P031", "Pareja de", "P037"], ["P031", "Padre de", "P038"], ["P037", "Madre de", "P038"],
+      ["P031", "Padre de", "P039"], ["P037", "Madre de", "P039"], ["P031", "Padre de", "P040"],
+      ["P037", "Madre de", "P040"], ["P031", "Pareja de", "P041"], ["P031", "Padre de", "P042"],
+      ["P041", "Madre de", "P042"], ["P031", "Padre de", "P043"], ["P041", "Madre de", "P043"],
+      ["P031", "Padre de", "P044"], ["P041", "Madre de", "P044"],
+      ["P032", "Pareja de", "P045"], ["P045", "Padre de", "P046"], ["P032", "Madre de", "P046"],
+      ["P045", "Padre de", "P047"], ["P032", "Madre de", "P047"],
+      ["P035", "Pareja de", "P048"], ["P048", "Padre de", "P049"], ["P035", "Madre de", "P049"],
+      ["P010", "Pareja de", "P050"], ["P010", "Padre de", "P051"], ["P050", "Madre de", "P051"],
+      ["P010", "Padre de", "P052"], ["P050", "Madre de", "P052"], ["P010", "Padre de", "P053"],
+      ["P050", "Madre de", "P053"], ["P011", "Pareja de", "P054"], ["P011", "Padre de", "P055"],
+      ["P054", "Madre de", "P055"], ["P011", "Padre de", "P056"], ["P054", "Madre de", "P056"],
+      ["P012", "Pareja de", "P057"], ["P013", "Pareja de", "P058"], ["P058", "Padre de", "P059"],
+      ["P013", "Madre de", "P059"], ["P058", "Padre de", "P060"], ["P013", "Madre de", "P060"],
+      ["P058", "Padre de", "P061"], ["P013", "Madre de", "P061"],
+      ["P015", "Madre de", "P062"], ["P015", "Madre de", "P063"],
+      ["P016", "Pareja de", "P064"], ["P064", "Padre de", "P065"], ["P016", "Madre de", "P065"],
+      ["P064", "Padre de", "P066"], ["P016", "Madre de", "P066"],
+      ["P004", "Pareja de", "P067"], ["P067", "Padre de", "P068"], ["P004", "Madre de", "P068"],
+      ["P067", "Padre de", "P069"], ["P004", "Madre de", "P069"], ["P067", "Padre de", "P070"],
+      ["P004", "Madre de", "P070"],
+      ["P039", "Madre de", "P071"], ["P039", "Madre de", "P072"], ["P039", "Pareja de", "P073"],
+      ["P073", "Padre de", "P074"], ["P039", "Madre de", "P074"]
+    ];
+
+    const PLATES = [
+      { id: "portada", title: "I. Portada", subtitle: "Vista General & Troncal", jumpTo: null },
+      { id: "troncal", title: "II. Núcleo Familiar", subtitle: "Alexander, Padres, Zoiret y Descendencia", root: "P001", partners: ["P005"], children: ["P006", "P007"] },
+      { id: "cornejo-rojas", title: "III. Cornejo Rojas", subtitle: "Rama Paterna Principal", root: "P008", partners: ["P009"], children: ["P002", "P010", "P011", "P012", "P013"] },
+      { id: "mieres-aguirre", title: "IV. Mieres y Aguirre", subtitle: "Segundas Uniones Paternas", root: "P008", partners: ["P014", "P019"], children: ["P015", "P016", "P017", "P018", "P020"] },
+      { id: "pina-bisabuelos", title: "V. Piña Fagundez", subtitle: "Rama Materna & Bisabuelos", root: "P024", partners: ["P025"], children: ["P022", "P026", "P027", "P028", "P029", "P030"] },
+      { id: "fagundez-desc", title: "VI. Fagundez Díaz", subtitle: "Tíos Abuelos y Descendencia", root: "P030", partners: [], children: ["P031", "P032", "P033"] }
+    ];
+
+    const STORAGE_KEY = "atlas_cornejo_pina_v1";
+    let customData = loadCustomData();
+    let currentPlateId = getInitialPlate();
+    let historyTrail = [currentPlateId];
+    let collapsedNodes = new Set();
+    let activeModalPersonId = null;
+    let pendingUploadDataUrl = null;
+
+    function loadCustomData() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveCustomData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(customData));
+      } catch (e) {
+        showToast("No se pudo guardar en el navegador (límite de espacio).");
+      }
+    }
+
+    function getInitialPlate() {
+      const hash = new URLSearchParams(window.location.hash.replace(/^#/, "")).get("lamina");
+      return PLATES.some((p) => p.id === hash) ? hash : "portada";
+    }
+
+    function getPerson(id) {
+      const base = PEOPLE[id];
+      const extra = customData[id] || {};
+      return { ...base, ...extra };
+    }
+
+    function getInitials(name) {
+      return name
+        .split(/\s+/)
+        .filter((w) => !["de", "del", "la", "las", "los"].includes(w.toLowerCase()))
+        .slice(0, 2)
+        .map((w) => w[0])
+        .join("")
+        .toUpperCase();
+    }
+
+    function getPartnersOf(personId) {
+      const list = [];
+      RELATIONS.forEach(([a, type, b]) => {
+        if (type === "Pareja de" || type === "Ex-pareja de") {
+          if (a === personId) list.push({ id: b, type });
+          if (b === personId) list.push({ id: a, type });
+        }
+      });
+      return list;
+    }
+
+    function getChildrenOf(personId) {
+      const ids = new Set();
+      RELATIONS.forEach(([a, type, b]) => {
+        if ((type === "Padre de" || type === "Madre de") && a === personId) ids.add(b);
+      });
+      return Array.from(ids);
+    }
+
+    function getParentsOf(personId) {
+      const ids = new Set();
+      RELATIONS.forEach(([a, type, b]) => {
+        if ((type === "Padre de" || type === "Madre de") && b === personId) ids.add(a);
+      });
+      return Array.from(ids);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function renderCameoHTML(person, sizeClass = "") {
+      const src = person.photoUrl || "";
+      if (src) {
+        return `<div class="cameo ${sizeClass}"><img src="${escapeAttr(src)}" alt="${escapeAttr(person.name)}" onerror="this.parentElement.innerHTML='<span class=\\'font-editorial font-bold text-[#6e2c26]\\'>${getInitials(person.name)}</span>'" /></div>`;
+      }
+      return `<div class="cameo ${sizeClass}"><span class="font-editorial font-bold text-lg text-[#6e2c26]">${getInitials(person.name)}</span></div>`;
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    }
+
+    function navigateToPlate(plateId, pushHistory = true) {
+      if (!PLATES.some((p) => p.id === plateId)) return;
+      currentPlateId = plateId;
+      if (pushHistory) {
+        historyTrail.push(plateId);
+        if (historyTrail.length > 12) historyTrail.shift();
+      }
+      window.location.hash = `lamina=${plateId}`;
+      renderNav();
+      renderBreadcrumb();
+      renderStage();
+    }
+
+    function renderNav() {
+      const nav = document.getElementById("plateNav");
+      nav.innerHTML = PLATES.map((p) => {
+        const active = p.id === currentPlateId;
+        return `<button data-plate="${p.id}" class="rounded-lg px-3 py-1.5 text-xs sm:text-sm font-semibold ${active ? "btn-gold" : "btn-vintage"}">${p.title}</button>`;
+      }).join("");
+      nav.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => navigateToPlate(btn.dataset.plate));
+      });
+    }
+
+    function renderBreadcrumb() {
+      const bar = document.getElementById("breadcrumbBar");
+      const items = historyTrail.map((id, idx) => {
+        const plate = PLATES.find((p) => p.id === id);
+        const label = plate ? plate.title : id;
+        const isLast = idx === historyTrail.length - 1;
+        return isLast
+          ? `<span class="font-bold text-[#2c2118]">${label}</span>`
+          : `<button data-plate="${id}" class="underline hover:text-[#6e2c26]">${label}</button>`;
+      });
+      bar.innerHTML = `<span class="text-[#8f6727]">Ruta:</span> ` + items.join(` <span class="text-[#a67c37]">›</span> `);
+      bar.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => navigateToPlate(btn.dataset.plate, false));
+      });
+    }
+
+    function renderPersonCard(personId, extraBadge = "") {
+      const p = getPerson(personId);
+      const hasPhoto = Boolean(p.photoUrl);
+      return `
+        <div data-person="${p.id}" class="cursor-pointer bg-[#fdf8ee]/90 hover:bg-[#fffdf8] border border-[#a67c37]/55 rounded-xl p-3 shadow-sm transition flex items-center gap-3 min-w-[230px]">
+          ${renderCameoHTML(p)}
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[11px] font-bold text-[#8f6727]">${p.id}</span>
+              <span class="text-[11px] px-1.5 py-0.5 rounded bg-[#e6d5b8] text-[#5c4938]">${p.gen}</span>
+              ${extraBadge}
+              ${hasPhoto ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#2f4a3a]/15 text-[#2f4a3a] font-semibold">Foto</span>` : ""}
+            </div>
+            <p class="font-editorial font-bold text-sm sm:text-base text-[#2c2118] leading-snug mt-0.5">${p.name}</p>
+            ${p.birth ? `<p class="text-xs text-[#5c4938]">${p.birth}</p>` : ""}
+            <p class="text-xs text-[#5c4938] italic truncate">${p.notes || ""}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTreeNode(personId, depth = 0, visited = new Set()) {
+      if (visited.has(personId) || depth > 5) return "";
+      const nextVisited = new Set(visited);
+      nextVisited.add(personId);
+
+      const partners = getPartnersOf(personId);
+      const children = getChildrenOf(personId).filter((cid) => !nextVisited.has(cid));
+      const isCollapsed = collapsedNodes.has(personId);
+
+      const partnersHtml = partners.map((pt) => {
+        const badge = pt.type === "Ex-pareja de"
+          ? `<span class="badge-ex text-[10px] px-1.5 py-0.5 rounded font-semibold">Ex-pareja de</span>`
+          : `<span class="badge-union text-[10px] px-1.5 py-0.5 rounded font-semibold">Unión</span>`;
+        return renderPersonCard(pt.id, badge);
+      }).join("");
+
+      const toggleBtn = children.length
+        ? `<button data-toggle="${personId}" class="btn-vintage rounded-md px-2 py-1 text-xs font-bold self-center" title="Abrir/cerrar descendencia">${isCollapsed ? `+ (${children.length})` : "−"}</button>`
+        : "";
+
+      let childrenHtml = "";
+      if (children.length && !isCollapsed) {
+        childrenHtml = `
+          <div class="tree-children mt-3 space-y-3">
+            ${children.map((cid) => renderTreeNode(cid, depth + 1, nextVisited)).join("")}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="tree-node">
+          <div class="flex flex-wrap items-center gap-2">
+            ${renderPersonCard(personId)}
+            ${partnersHtml}
+            ${toggleBtn}
+          </div>
+          ${childrenHtml}
+        </div>
+      `;
+    }
+
+    function renderStage() {
+      const stage = document.getElementById("atlasStage");
+      stage.classList.remove("page-turn");
+      void stage.offsetWidth;
+      stage.classList.add("page-turn");
+
+      const plate = PLATES.find((p) => p.id === currentPlateId);
+
+      if (currentPlateId === "portada") {
+        stage.innerHTML = `
+          <div class="text-center max-w-3xl mx-auto space-y-4 py-4">
+            <p class="text-xs uppercase tracking-[0.3em] text-[#8f6727] font-semibold">Lámina I · Frontispicio</p>
+            <h2 class="text-3xl sm:text-4xl font-bold text-[#2c2118]">Linaje Cornejo Piña</h2>
+            <p class="text-base sm:text-lg text-[#5c4938] italic">
+              Atlas interactivo organizado por ramas para preservar la claridad, la ortografía exacta (<strong>Fagundez</strong> con Z, <strong>Gómes</strong> con S) y los retratos de cada generación.
+            </p>
+            <div class="flex justify-center py-2">
+              <div class="w-full max-w-md">${renderPersonCard("P001", `<span class="badge-union text-[10px] px-1.5 py-0.5 rounded font-semibold">Troncal</span>`)}</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
+            ${PLATES.filter((p) => p.id !== "portada").map((p) => `
+              <button data-plate="${p.id}" class="text-left bg-[#fdf8ee]/85 hover:bg-[#fffdf8] border border-[#a67c37]/60 rounded-xl p-5 transition shadow-sm flex flex-col justify-between gap-3">
+                <div>
+                  <p class="text-xs uppercase tracking-widest text-[#8f6727] font-bold">${p.title}</p>
+                  <h3 class="text-xl font-bold text-[#2c2118] mt-1">${p.subtitle}</h3>
+                </div>
+                <span class="text-sm font-semibold text-[#6e2c26]">Abrir lámina →</span>
+              </button>
+            `).join("")}
+          </div>
+        `;
+      } else if (currentPlateId === "troncal") {
+        stage.innerHTML = `
+          <div class="border-b border-[#a67c37]/30 pb-3 mb-5">
+            <p class="text-xs uppercase tracking-[0.25em] text-[#8f6727] font-bold">${plate.title}</p>
+            <h2 class="text-2xl sm:text-3xl font-bold text-[#2c2118]">${plate.subtitle}</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
+            ${renderPersonCard("P002", `<span class="badge-union text-[10px] px-1.5 py-0.5 rounded font-semibold">Padre</span>`)}
+            ${renderPersonCard("P003", `<span class="badge-union text-[10px] px-1.5 py-0.5 rounded font-semibold">Madre</span>`)}
+          </div>
+          <div class="space-y-4">
+            ${renderTreeNode("P001")}
+            <div class="tree-node">
+              <div class="flex flex-wrap items-center gap-2">
+                ${renderPersonCard("P004", `<span class="badge-union text-[10px] px-1.5 py-0.5 rounded font-semibold">Hermana</span>`)}
+                ${renderPersonCard("P067", `<span class="badge-union text-[10px] px-1.5 py-0.5 rounded font-semibold">Unión</span>`)}
+              </div>
+              <div class="tree-children mt-3 space-y-3">
+                ${renderPersonCard("P068")}
+                ${renderPersonCard("P069")}
+                ${renderPersonCard("P070")}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (currentPlateId === "mieres-aguirre") {
+        stage.innerHTML = `
+          <div class="border-b border-[#a67c37]/30 pb-3 mb-5">
+            <p class="text-xs uppercase tracking-[0.25em] text-[#8f6727] font-bold">${plate.title}</p>
+            <h2 class="text-2xl sm:text-3xl font-bold text-[#2c2118]">${plate.subtitle}</h2>
+          </div>
+          <div class="space-y-6">
+            <div>
+              <h3 class="text-lg font-bold text-[#6e2c26] mb-3">Unión Joaquín Cornejo Lugo &amp; Cristina Mieres</h3>
+              <div class="flex flex-wrap gap-2 mb-3">
+                ${renderPersonCard("P008", `<span class="badge-union text-[10px] px-1.5 py-0.5 rounded font-semibold">Troncal</span>`)}
+                ${renderPersonCard("P014", `<span class="badge-union text-[10px] px-1.5 py-0.5 rounded font-semibold">Unión</span>`)}
+              </div>
+              <div class="tree-children space-y-3">
+                ${renderTreeNode("P015")}
+                ${renderTreeNode("P016")}
+                ${renderPersonCard("P017")}
+                ${renderPersonCard("P018")}
+              </div>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-[#6e2c26] mb-3">Unión Zoila Rosa Rojas &amp; Gonzalo Aguirre</h3>
+              <div class="flex flex-wrap gap-2 mb-3">
+                ${renderPersonCard("P009", `<span class="badge-ex text-[10px] px-1.5 py-0.5 rounded font-semibold">Ex-pareja de P008</span>`)}
+                ${renderPersonCard("P019", `<span class="badge-union text-[10px] px-1.5 py-0.5 rounded font-semibold">Unión</span>`)}
+              </div>
+              <div class="tree-children space-y-3">
+                ${renderPersonCard("P020")}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (currentPlateId === "fagundez-desc") {
+        stage.innerHTML = `
+          <div class="border-b border-[#a67c37]/30 pb-3 mb-5">
+            <p class="text-xs uppercase tracking-[0.25em] text-[#8f6727] font-bold">${plate.title}</p>
+            <h2 class="text-2xl sm:text-3xl font-bold text-[#2c2118]">${plate.subtitle}</h2>
+          </div>
+          <div class="space-y-4">
+            ${renderPersonCard("P026", `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#e6d5b8]">Tío abuelo</span>`)}
+            ${renderTreeNode("P027")}
+            ${renderTreeNode("P028")}
+            ${renderTreeNode("P029")}
+            ${renderTreeNode("P030")}
+            <div class="bg-[#fdf8ee]/80 border border-[#a67c37]/40 rounded-xl p-4 mt-4">
+              <h3 class="text-lg font-bold text-[#2c2118] mb-3">Descendencia de Yudith Fagundez Soto (P039)</h3>
+              <div class="flex flex-wrap gap-2 mb-3">
+                ${renderPersonCard("P039")}
+                ${renderPersonCard("P073", `<span class="badge-union text-[10px] px-1.5 py-0.5 rounded font-semibold">Unión</span>`)}
+              </div>
+              <div class="tree-children space-y-2">
+                ${renderPersonCard("P071")}
+                ${renderPersonCard("P072")}
+                ${renderPersonCard("P074")}
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        stage.innerHTML = `
+          <div class="border-b border-[#a67c37]/30 pb-3 mb-5">
+            <p class="text-xs uppercase tracking-[0.25em] text-[#8f6727] font-bold">${plate.title}</p>
+            <h2 class="text-2xl sm:text-3xl font-bold text-[#2c2118]">${plate.subtitle}</h2>
+          </div>
+          <div class="space-y-3">
+            ${renderTreeNode(plate.root)}
+          </div>
+        `;
+      }
+
+      bindStageEvents();
+      updateStats();
+    }
+
+    function bindStageEvents() {
+      const stage = document.getElementById("atlasStage");
+      stage.querySelectorAll("button[data-plate]").forEach((btn) => {
+        btn.addEventListener("click", () => navigateToPlate(btn.dataset.plate));
+      });
+      stage.querySelectorAll("button[data-toggle]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.toggle;
+          if (collapsedNodes.has(id)) collapsedNodes.delete(id);
+          else collapsedNodes.add(id);
+          renderStage();
+        });
+      });
+      stage.querySelectorAll("[data-person]").forEach((card) => {
+        card.addEventListener("click", (e) => {
+          if (e.target.closest("button[data-toggle]")) return;
+          openPersonModal(card.dataset.person);
+        });
+      });
+    }
+
+    function updateStats() {
+      const totalPeople = Object.keys(PEOPLE).length;
+      const totalPhotos = Object.keys(PEOPLE).filter((id) => Boolean(getPerson(id).photoUrl)).length;
+      document.getElementById("statsSummary").textContent =
+        `${totalPeople} personas · ${RELATIONS.length} relaciones · ${totalPhotos} retratos cargados`;
+    }
+
+    function openPersonModal(personId) {
+      activeModalPersonId = personId;
+      pendingUploadDataUrl = null;
+      const p = getPerson(personId);
+      document.getElementById("modalId").textContent = `${p.id} · ${p.gen} · Rama ${p.branch}`;
+      document.getElementById("modalName").textContent = p.name;
+      document.getElementById("modalMeta").textContent = p.notes || "";
+      document.getElementById("modalCameo").outerHTML = renderCameoHTML(p).replace('class="cameo', 'id="modalCameo" class="cameo');
+      document.getElementById("photoUrlInput").value = p.photoUrl || "";
+      document.getElementById("photoFileInput").value = "";
+      document.getElementById("birthInput").value = p.birth || "";
+      document.getElementById("notesInput").value = p.notes || "";
+
+      const parents = getParentsOf(personId).map((id) => getPerson(id).name);
+      const partners = getPartnersOf(personId).map((pt) => `${getPerson(pt.id).name} (${pt.type})`);
+      const children = getChildrenOf(personId).map((id) => getPerson(id).name);
+
+      document.getElementById("modalRelations").innerHTML = `
+        <div><strong>Padres:</strong> ${parents.length ? parents.join(", ") : "No registrados"}</div>
+        <div><strong>Uniones:</strong> ${partners.length ? partners.join(", ") : "No registradas"}</div>
+        <div><strong>Descendencia:</strong> ${children.length ? children.join(", ") : "No registrada"}</div>
+      `;
+      document.getElementById("personModal").classList.remove("hidden");
+    }
+
+    function closePersonModal() {
+      document.getElementById("personModal").classList.add("hidden");
+      activeModalPersonId = null;
+    }
+
+    // Eventos globales
+    document.getElementById("closeModalBtn").addEventListener("click", closePersonModal);
+    document.getElementById("cancelModalBtn").addEventListener("click", closePersonModal);
+
+    document.getElementById("photoFileInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingUploadDataUrl = String(reader.result || "");
+        document.getElementById("photoUrlInput").value = "";
+        showToast("Imagen lista para guardar en la ficha.");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("photoForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!activeModalPersonId) return;
+      const urlVal = document.getElementById("photoUrlInput").value.trim();
+      const birthVal = document.getElementById("birthInput").value.trim();
+      const notesVal = document.getElementById("notesInput").value.trim();
+
+      customData[activeModalPersonId] = {
+        ...(customData[activeModalPersonId] || {}),
+        photoUrl: pendingUploadDataUrl || urlVal || "",
+        birth: birthVal,
+        notes: notesVal
+      };
+      saveCustomData();
+      closePersonModal();
+      renderStage();
+      showToast("Ficha actualizada.");
+    });
+
+    document.getElementById("clearPhotoBtn").addEventListener("click", () => {
+      if (!activeModalPersonId) return;
+      delete customData[activeModalPersonId];
+      saveCustomData();
+      closePersonModal();
+      renderStage();
+      showToast("Cambios locales eliminados para esta persona.");
+    });
+
+    document.getElementById("expandAllBtn").addEventListener("click", () => {
+      collapsedNodes.clear();
+      renderStage();
+    });
+
+    document.getElementById("collapseAllBtn").addEventListener("click", () => {
+      Object.keys(PEOPLE).forEach((id) => {
+        if (getChildrenOf(id).length) collapsedNodes.add(id);
+      });
+      renderStage();
+    });
+
+    document.getElementById("copyLinkBtn").addEventListener("click", () => {
+      const url = window.location.href;
+      try {
+        const tmp = document.createElement("textarea");
+        tmp.value = url;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand("copy");
+        document.body.removeChild(tmp);
+        showToast("Enlace de la lámina copiado.");
+      } catch (e) {
+        showToast("Copia el enlace desde la barra del navegador.");
+      }
+    });
+
+    // Buscador
+    const searchInput = document.getElementById("searchInput");
+    const searchResults = document.getElementById("searchResults");
+    searchInput.addEventListener("input", () => {
+      const q = searchInput.value.trim().toLowerCase();
+      if (!q) {
+        searchResults.classList.add("hidden");
+        return;
+      }
+      const matches = Object.values(PEOPLE)
+        .map((p) => getPerson(p.id))
+        .filter((p) => p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q) || p.branch.toLowerCase().includes(q))
+        .slice(0, 10);
+
+      if (!matches.length) {
+        searchResults.innerHTML = `<div class="p-3 text-sm text-[#5c4938]">Sin coincidencias.</div>`;
+      } else {
+        searchResults.innerHTML = matches.map((p) => `
+          <button data-pid="${p.id}" class="w-full text-left px-3 py-2 hover:bg-[#e6d5b8]/60 border-b border-[#a67c37]/20 flex items-center justify-between gap-2 text-sm">
+            <span class="font-semibold text-[#2c2118]">${p.name}</span>
+            <span class="text-xs text-[#8f6727]">${p.id} · ${p.branch}</span>
+          </button>
+        `).join("");
+        searchResults.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            searchResults.classList.add("hidden");
+            searchInput.value = "";
+            openPersonModal(btn.dataset.pid);
+          });
+        });
+      }
+      searchResults.classList.remove("hidden");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#searchInput") && !e.target.closest("#searchResults")) {
+        searchResults.classList.add("hidden");
+      }
+    });
+
+    // Modal Compartir
+    document.getElementById("openShareModalBtn").addEventListener("click", () => {
+      document.getElementById("shareModal").classList.remove("hidden");
+    });
+    document.getElementById("closeShareModalBtn").addEventListener("click", () => {
+      document.getElementById("shareModal").classList.add("hidden");
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), customData }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "cornejo-pina-fotos-notas.json";
+      a.click();
+      showToast("Respaldo JSON descargado.");
+    });
+
+    document.getElementById("resetStorageBtn").addEventListener("click", () => {
+      customData = {};
+      saveCustomData();
+      document.getElementById("shareModal").classList.add("hidden");
+      renderStage();
+      showToast("Cambios locales restablecidos.");
+    });
+
+    // Inicio
+    renderNav();
+    renderBreadcrumb();
+    renderStage();
+  </script>
+</body>
+</html>
