@@ -132,8 +132,8 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       border-radius: 9999px;
       background: var(--parchment-mid);
       border: 1.5px solid var(--sepia);
@@ -141,6 +141,61 @@
       font-weight: bold;
       font-size: 0.9rem;
       flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Puente horizontal entre parejas y bajada central hacia descendencia */
+    .union-bridge {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.625rem;
+    }
+
+    .union-bridge-paired::before {
+      content: "";
+      position: absolute;
+      left: 1.5rem;
+      right: 1.5rem;
+      top: 50%;
+      height: 2px;
+      background: rgba(140, 107, 50, 0.65);
+      transform: translateY(-50%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .union-bridge > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    .union-descent-stem {
+      position: relative;
+      margin-left: 0;
+      padding-left: 0;
+      border-left: none;
+      padding-top: 1.25rem;
+    }
+
+    .union-descent-stem::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 2px;
+      height: 1.25rem;
+      background: var(--olive);
+      transform: translateX(-50%);
+    }
+
+    .union-children-rail {
+      position: relative;
+      margin-left: 1.15rem;
+      padding-left: 1.15rem;
+      border-left: 2px solid var(--olive);
     }
 
     /* Botones vintage */
@@ -255,7 +310,7 @@
           <input
             id="searchInput"
             type="text"
-            placeholder="Buscar familiar por nombre, apellido o ID (ej. P006, Fagundez)..."
+            placeholder="Buscar familiar por nombre o apellido (ej. Fagundez)..."
             class="w-full rounded-xl bg-[#FCF8EE] border border-[#8C6B32]/65 px-3.5 py-2.5 text-sm text-[#2C2219] focus:outline-none focus:ring-2 focus:ring-[#8C6B32]"
           />
           <div id="searchResults" class="hidden absolute left-0 right-0 mt-1.5 bg-[#FCF8EE] border-2 border-[#8C6B32] rounded-xl shadow-2xl z-40 max-h-72 overflow-y-auto"></div>
@@ -263,7 +318,7 @@
 
         <div class="flex flex-wrap items-center gap-2">
           <button id="homeViewBtn" type="button" class="btn-gold px-3.5 py-2 text-xs sm:text-sm font-bold">
-            Inicio: Alexander (P001)
+            Inicio: Alexander
           </button>
           <button id="expandAllBtn" type="button" class="btn-vintage px-3 py-2 text-xs sm:text-sm font-semibold">
             Expandir todo (+)
@@ -753,18 +808,6 @@
       const topRow = document.createElement("div");
       topRow.className = "flex flex-wrap items-center gap-1.5 mb-0.5";
 
-      const idSpan = document.createElement("span");
-      idSpan.className = "text-[11px] font-bold text-[#8C6B32]";
-      idSpan.textContent = p.id;
-      topRow.appendChild(idSpan);
-
-      if (p.gen) {
-        const genSpan = document.createElement("span");
-        genSpan.className = "text-[10px] px-1.5 py-0.5 rounded bg-[#E6D6B7] text-[#5C4936] font-semibold";
-        genSpan.textContent = p.gen;
-        topRow.appendChild(genSpan);
-      }
-
       if (opts.roleBadge) {
         const badge = document.createElement("span");
         badge.className = "text-[10px] px-1.5 py-0.5 rounded font-semibold " + (opts.roleClass || "badge-union-2");
@@ -776,7 +819,7 @@
       nameEl.className = "text-sm sm:text-[15px] font-bold text-[#2C2219] leading-snug";
       nameEl.textContent = p.name;
 
-      info.appendChild(topRow);
+      if (topRow.childNodes.length > 0) info.appendChild(topRow);
       info.appendChild(nameEl);
 
       if (p.birthDate || p.birthPlace) {
@@ -788,6 +831,26 @@
 
       btn.appendChild(info);
       return btn;
+    }
+
+    function createUnionSymbol(isEx) {
+      const sep = document.createElement("span");
+      sep.className = "union-divider";
+      if (isEx) {
+        sep.title = "Ex-pareja / Separación";
+        sep.innerHTML =
+          '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
+          '<path d="M5 12h6M13 12h6M9.5 9.5l5 5M14.5 9.5l-5 5" stroke-linecap="round" />' +
+          '</svg>';
+      } else {
+        sep.title = "Unión / Pareja";
+        sep.innerHTML =
+          '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">' +
+          '<circle cx="9.2" cy="12" r="5.2" />' +
+          '<circle cx="14.8" cy="12" r="5.2" />' +
+          '</svg>';
+      }
+      return sep;
     }
 
     function createUnionBlock(unionObj) {
@@ -833,14 +896,10 @@
       box.appendChild(header);
 
       const partnersRow = document.createElement("div");
-      partnersRow.className = "flex flex-wrap items-center gap-2.5";
+      partnersRow.className = "union-bridge " + (unionObj.partners.length >= 2 ? "union-bridge-paired" : "");
       unionObj.partners.forEach((pid, idx) => {
         if (idx > 0) {
-          const sep = document.createElement("span");
-          sep.className = "union-divider";
-          sep.textContent = isEx ? "×" : "♥";
-          sep.title = isEx ? "Ex-pareja / 1ª unión" : "Pareja / Unión";
-          partnersRow.appendChild(sep);
+          partnersRow.appendChild(createUnionSymbol(isEx));
         }
         const card = createPersonCard(pid, {
           featured: pid === "P001",
@@ -852,8 +911,11 @@
       box.appendChild(partnersRow);
 
       if (unionObj.children.length > 0 && !isCollapsed) {
+        const descentStem = document.createElement("div");
+        descentStem.className = "union-descent-stem";
+
         const childrenWrap = document.createElement("div");
-        childrenWrap.className = "branch-children pt-1 space-y-2.5";
+        childrenWrap.className = "union-children-rail pt-1 space-y-2.5";
         unionObj.children.forEach((cid) => {
           const item = document.createElement("div");
           item.className = "branch-item";
@@ -863,7 +925,8 @@
           if (childCard) item.appendChild(childCard);
           childrenWrap.appendChild(item);
         });
-        box.appendChild(childrenWrap);
+        descentStem.appendChild(childrenWrap);
+        box.appendChild(descentStem);
       }
 
       return box;
@@ -963,7 +1026,7 @@
         titleBlock.className = "border-b border-[#8C6B32]/35 pb-3 mb-5";
         titleBlock.innerHTML =
           '<p class="text-[11px] uppercase tracking-[0.24em] text-[#8C6B32] font-bold">Vista Inicial · Rama Troncal</p>' +
-          '<h2 class="text-2xl sm:text-3xl font-bold text-[#2C2219]">Alexander José Cornejo Piña (P001)</h2>' +
+          '<h2 class="text-2xl sm:text-3xl font-bold text-[#2C2219]">Alexander José Cornejo Piña</h2>' +
           '<p class="text-sm text-[#5C4936] italic">Padres, hermana, pareja e hijas como punto de partida del linaje</p>';
         stage.appendChild(titleBlock);
 
@@ -1053,9 +1116,9 @@
       avatarHost.innerHTML = "";
       avatarHost.appendChild(createAvatarNode(p, "medallion-lg"));
 
-      document.getElementById("modalIdBadge").textContent = p.id + (p.gen ? " · " + p.gen : "");
+      document.getElementById("modalIdBadge").textContent = p.branch || "Registro familiar";
       document.getElementById("modalName").textContent = p.name;
-      document.getElementById("modalSubtitle").textContent = p.branch || "Familia Cornejo Piña";
+      document.getElementById("modalSubtitle").textContent = "Ficha genealógica · Solo lectura";
       document.getElementById("modalBranch").textContent = p.branch || "No especificada";
       document.getElementById("modalBirthDate").textContent = p.birthDate || "No registrada";
       document.getElementById("modalBirthPlace").textContent = p.birthPlace || "No registrado";
@@ -1110,7 +1173,7 @@
             const btn = document.createElement("button");
             btn.type = "button";
             btn.className = "btn-vintage px-2.5 py-1.5 text-xs font-semibold";
-            btn.textContent = PEOPLE[aid].name + " (" + aid + ")";
+            btn.textContent = PEOPLE[aid].name;
             btn.addEventListener("click", function () { openPersonModal(aid); });
             btns.appendChild(btn);
           });
@@ -1143,7 +1206,7 @@
             const pBtn = document.createElement("button");
             pBtn.type = "button";
             pBtn.className = "text-xs font-bold text-[#6E2C26] underline cursor-pointer";
-            pBtn.textContent = PEOPLE[opid].name + " (" + opid + ")";
+            pBtn.textContent = PEOPLE[opid].name;
             pBtn.addEventListener("click", function () { openPersonModal(opid); });
             title.appendChild(pBtn);
           });
@@ -1159,7 +1222,7 @@
               const cBtn = document.createElement("button");
               cBtn.type = "button";
               cBtn.className = "btn-vintage px-2.5 py-1 text-xs font-semibold";
-              cBtn.textContent = PEOPLE[cid].name + " (" + cid + ")";
+              cBtn.textContent = PEOPLE[cid].name;
               cBtn.addEventListener("click", function () { openPersonModal(cid); });
               chRow.appendChild(cBtn);
             });
@@ -1224,7 +1287,7 @@
             const btn = document.createElement("button");
             btn.type = "button";
             btn.className = "btn-vintage px-2.5 py-1.5 text-xs font-semibold";
-            btn.textContent = PEOPLE[did].name + " (" + did + ")";
+            btn.textContent = PEOPLE[did].name;
             btn.addEventListener("click", function () { openPersonModal(did); });
             btns.appendChild(btn);
           });
@@ -1296,7 +1359,7 @@
             btn.className = "w-full text-left px-3.5 py-2.5 hover:bg-[#EDE3CC] border-b border-[#8C6B32]/20 flex items-center justify-between gap-2 text-sm cursor-pointer";
             btn.innerHTML =
               '<span class="font-bold text-[#2C2219]">' + escapeHtml(p.name) + '</span>' +
-              '<span class="text-xs text-[#8C6B32] shrink-0">' + p.id + '</span>';
+              '<span class="text-xs text-[#8C6B32] italic shrink-0">' + escapeHtml(p.branch || "Familiar") + '</span>';
             btn.addEventListener("click", function () {
               searchResults.classList.add("hidden");
               searchInput.value = "";
