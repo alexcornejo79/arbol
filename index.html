@@ -458,8 +458,8 @@
      * Las 15 subfamilias exactas solicitadas para navegación rápida.
      */
     const SUBFAMILIAS = [
-      { id: "sf-1", group: "troncal", title: "1. Troncal: Cornejo Piña", subtitle: "Alexander, padres, pareja, hijas y hermana", unions: ["u-troncal-padres", "u-alexander"], singles: [] },
-      { id: "sf-2", group: "troncal", title: "2. Villegas Cornejo", subtitle: "Zoiret Carolina Cornejo Piña y Daniel Alexander Villegas Hidalgo", unions: ["u-zoiret"], singles: [] },
+      { id: "sf-1", group: "paterna", title: "1. Troncal / Paterna: Cornejo Piña", subtitle: "Alexander, padres, pareja, hijas y hermana (enlace troncal)", unions: ["u-troncal-padres", "u-alexander"], singles: [] },
+      { id: "sf-2", group: "materna", title: "2. Villegas Cornejo (Troncal/Mixto)", subtitle: "Zoiret Carolina Cornejo Piña y Daniel Alexander Villegas Hidalgo", unions: ["u-zoiret"], singles: [] },
       { id: "sf-3", group: "paterna", title: "3. Paterna — Cornejo Rojas", subtitle: "1ª unión (Ex-pareja) de Joaquín Cornejo Lugo y Zoila Rosa Rojas", unions: ["u-joaquin-1"], singles: [] },
       { id: "sf-4", group: "paterna", title: "4. Paterna — Cornejo Mieres", subtitle: "2ª unión de Joaquín Cornejo Lugo y Cristina Mieres", unions: ["u-joaquin-2"], singles: [] },
       { id: "sf-5", group: "paterna", title: "5. Paterna — Aguirre Rojas / Avendaño Aguirre", subtitle: "2ª unión de Zoila Rosa Rojas y Gonzalo Aguirre; descendencia Avendaño Aguirre", unions: ["u-zoila-2", "u-avendano-aguirre"], singles: [] },
@@ -467,18 +467,17 @@
       { id: "sf-7", group: "paterna", title: "7. Paterna — Cornejo Camejo", subtitle: "Eduardo Cornejo Rojas y Zamari Camejo", unions: ["u-cornejo-camejo"], singles: [] },
       { id: "sf-8", group: "paterna", title: "8. Paterna — Medina Cornejo", subtitle: "Yelit del Carmen Cornejo Rojas y José Ángel Medina", unions: ["u-medina-cornejo"], singles: [] },
       { id: "sf-9", group: "paterna", title: "9. Paterna — Gómes Cornejo", subtitle: "Carmen Ramona Cornejo Rojas y Luis Gómes", unions: ["u-gomes-cornejo"], singles: [] },
-      { id: "sf-10", group: "paterna", title: "10. Paterna — Jardim Cornejo", subtitle: "Yennair Cornejo Mieres y Antonio Fernando Jardim Goncalves", unions: ["u-jardim-cornejo"], singles: [] },
+      { id: "sf-10", group: "paterna", title: "10. Paterna — Jardim Cornejo", subtitle: "Yenair Cornejo Mieres y Antonio Fernando Jardim Goncalves", unions: ["u-jardim-cornejo"], singles: [] },
       { id: "sf-11", group: "materna", title: "11. Materna — Piña Fagundez", subtitle: "Pedro José Piña Ramírez y Valerina Fagundez Díaz", unions: ["u-pina-fagundez"], singles: [] },
       { id: "sf-12", group: "materna", title: "12. Materna — Piña Blanco", subtitle: "José Eduardo Piña Fagundez y Zulay Blanco", unions: ["u-pina-blanco"], singles: [] },
       { id: "sf-13", group: "materna", title: "13. Materna — Fagundez Díaz", subtitle: "Bisabuelos Guillermo Fagundez y Cruz Alejandra Díaz de Fagundes", unions: ["u-fagundez-diaz"], singles: [] },
-      { id: "sf-14", group: "materna", title: "14. Materna — Descendencia Cruz Elisa Fagundez", subtitle: "Pedro Alberto (2 uniones separadas), Sara y William Nolasco", unions: ["u-pedro-alberto-1", "u-pedro-alberto-2", "u-sara-cruz"], singles: ["P033"] },
+      { id: "sf-14", group: "materna", title: "14. Materna — Fagundez Soto / Cabello / Caraballo", subtitle: "Pedro Alberto (2 uniones separadas), Sara y William Nolasco", unions: ["u-pedro-alberto-1", "u-pedro-alberto-2", "u-sara-cruz"], singles: ["P033"] },
       { id: "sf-15", group: "materna", title: "15. Materna — Mata Fagundez / Galantón Fagundez", subtitle: "Yudith Fagundez Soto: descendencia previa y unión con Antonio José Galantón Mora", unions: ["u-yudith-1", "u-yudith-2"], singles: [] }
     ];
 
     const SUBFAMILY_GROUPS = [
-      { id: "troncal", label: "Rama Troncal / Descendencia Directa" },
-      { id: "paterna", label: "Rama Paterna" },
-      { id: "materna", label: "Rama Materna" }
+      { id: "materna", label: "Rama Materna" },
+      { id: "paterna", label: "Rama Paterna" }
     ];
 
     const PHOTO_EXTS = ["JPG", "jpg", "jpeg", "png", "webp"];
@@ -721,6 +720,18 @@
 
         groupBox.appendChild(header);
 
+        if (grp.id === "materna") {
+          const note = document.createElement("p");
+          note.className = "text-[11px] text-[#5C4936] italic";
+          note.textContent = "Incluye enlaces mixtos/troncales como Villegas Cornejo junto a Piña Fagundez, Fagundez Díaz, Piña Blanco y descendencia Fagundez.";
+          groupBox.appendChild(note);
+        } else if (grp.id === "paterna") {
+          const note = document.createElement("p");
+          note.className = "text-[11px] text-[#5C4936] italic";
+          note.textContent = "Incluye el enlace troncal Cornejo Piña junto a Cornejo Rojas, Cornejo Mieres, Aguirre Rojas, Avendaño Aguirre, Cornejo Pérez, Cornejo Camejo, Gómes Cornejo, Jardim Cornejo y Medina Cornejo.";
+          groupBox.appendChild(note);
+        }
+
         if (!isCollapsed) {
           const chipsWrap = document.createElement("div");
           chipsWrap.className = "flex flex-wrap gap-2 pt-1";
@@ -785,15 +796,75 @@
         alexBranch.appendChild(zoiretItem);
 
         stage.appendChild(alexBranch);
+        return;
+      }
+
+      const sf = SUBFAMILIAS.find((item) => item.id === activeView);
+      if (!sf) return;
+
+      const titleBlock = document.createElement("div");
+      titleBlock.className = "border-b border-[#8C6B32]/35 pb-3 mb-5 flex flex-wrap items-end justify-between gap-2";
+      titleBlock.innerHTML =
+        '<div>' +
+          '<p class="text-[11px] uppercase tracking-[0.24em] text-[#8C6B32] font-bold">Subfamilia Seleccionada</p>' +
+          '<h2 class="text-2xl sm:text-3xl font-bold text-[#2C2219]">' + escapeHtml(sf.title) + '</h2>' +
+          '<p class="text-sm text-[#5C4936] italic">' + escapeHtml(sf.subtitle) + '</p>' +
+        '</div>';
+      stage.appendChild(titleBlock);
+
+      const listWrap = document.createElement("div");
+      listWrap.className = "space-y-4";
+
+      sf.unions.forEach((uid) => {
+        const block = createUnionBlock(uid);
+        if (block) listWrap.appendChild(block);
+      });
+
+      if (sf.singles && sf.singles.length > 0) {
+        const singleBox = document.createElement("div");
+        singleBox.className = "union-box p-3.5 sm:p-4 space-y-2.5";
+        const singleTitle = document.createElement("div");
+        singleTitle.className = "text-xs font-bold uppercase tracking-wider text-[#6B5335]";
+        singleTitle.textContent = "Otros integrantes de esta rama";
+        singleBox.appendChild(singleTitle);
+
+        const row = document.createElement("div");
+        row.className = "flex flex-wrap gap-2.5";
+        sf.singles.forEach((pid) => {
+          const card = createPersonCard(pid);
+          if (card) row.appendChild(card);
+        });
+        singleBox.appendChild(row);
+        listWrap.appendChild(singleBox);
+      }
+
+      stage.appendChild(listWrap);
+    }
+
+    function openPersonModal(personId) {
+      const p = PEOPLE[personId];
+      if (!p) return;
+
+      const avatarHost = document.getElementById("modalAvatarHost");
+      avatarHost.innerHTML = "";
+      avatarHost.appendChild(createAvatarNode(p, "medallion-lg"));
+
+      document.getElementById("modalIdBadge").textContent = p.id + " · " + p.gen;
+      document.getElementById("modalName").textContent = p.name;
+      document.getElementById("modalSubtitle").textContent = p.branch || "Familia Cornejo Piña";
+      document.getElementById("modalBranch").textContent = p.branch || "No especificada";
+      document.getElementById("modalBirthDate").textContent = p.birthDate || "No registrada";
+      document.getElementById("modalBirthPlace").textContent = p.birthPlace || "No registrado";
+      document.getElementById("modalNotes").textContent = p.notes || "Sin notas adicionales.";
 
       // Ascendencia directa: Padres, Abuelos, Bisabuelos y Tatarabuelos
       const ancestryBox = document.getElementById("modalAncestry");
       ancestryBox.innerHTML = "";
       const ancestorLevels = [
-        { label: "Padres", plural: "Padres", ids: [] },
-        { label: "Abuelos", plural: "Abuelos", ids: [] },
-        { label: "Bisabuelos", plural: "Bisabuelos", ids: [] },
-        { label: "Tatarabuelos", plural: "Tatarabuelos", ids: [] }
+        { label: "Padres", ids: [] },
+        { label: "Abuelos", ids: [] },
+        { label: "Bisabuelos", ids: [] },
+        { label: "Tatarabuelos", ids: [] }
       ];
 
       let currentAnc = [personId];
