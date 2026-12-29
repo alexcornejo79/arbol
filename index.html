@@ -50,10 +50,10 @@
         inset 0 0 36px rgba(107, 83, 53, 0.14);
     }
 
-    /* Medallón ovalado / circular para retratos */
+    /* Medallón para retratos */
     .medallion {
-      width: 62px;
-      height: 62px;
+      width: 60px;
+      height: 60px;
       border-radius: 9999px;
       border: 2.5px solid var(--gold);
       box-shadow:
@@ -123,7 +123,7 @@
     }
 
     .union-box {
-      background: rgba(255, 250, 238, 0.62);
+      background: rgba(255, 250, 238, 0.66);
       border: 1.5px dashed rgba(107, 83, 53, 0.55);
       border-radius: 14px;
     }
@@ -150,6 +150,7 @@
       color: var(--ink);
       border-radius: 10px;
       transition: all 0.16s ease;
+      cursor: pointer;
     }
 
     .btn-vintage:hover {
@@ -162,6 +163,7 @@
       color: #FDF8EC;
       border-radius: 10px;
       transition: all 0.16s ease;
+      cursor: pointer;
     }
 
     .btn-gold:hover {
@@ -186,6 +188,7 @@
       color: var(--ink);
       border-radius: 9999px;
       transition: all 0.16s ease;
+      cursor: pointer;
     }
 
     .subfamily-chip:hover,
@@ -195,27 +198,20 @@
       border-color: #593F14;
     }
 
-    /* Animación suave al cambiar de rama */
     @keyframes fadeInSheet {
-      from {
-        opacity: 0;
-        transform: translateY(8px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .fade-in-sheet {
-      animation: fadeInSheet 0.28s ease both;
+      animation: fadeInSheet 0.25s ease both;
     }
   </style>
 </head>
 <body class="p-3 sm:p-5 md:p-7">
   <div class="max-w-7xl mx-auto space-y-5">
 
-    <!-- ENCABEZADO DEL ATLAS GENEALÓGICO -->
+    <!-- ENCABEZADO DEL ATLAS -->
     <header class="atlas-sheet p-5 sm:p-7">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-[#8C6B32]/35 pb-4">
         <div class="flex items-start sm:items-center gap-3.5">
@@ -230,28 +226,30 @@
           <div>
             <p class="text-[11px] uppercase tracking-[0.26em] text-[#8C6B32] font-bold">Atlas Genealógico Familiar · Solo Lectura</p>
             <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-[#2C2219] leading-tight">
-              Árbol Genealógico — Familia Cornejo Piña
+              Familia Cornejo Piña
             </h1>
             <p class="text-sm text-[#5C4936] italic mt-0.5">
-              Registro histórico y descendencias separadas por cada unión familiar
+              Registro histórico en vivo conectado a Google Sheets
             </p>
           </div>
         </div>
 
-        <!-- Contador total prominente -->
+        <!-- Contador total y estado de sincronización -->
         <div class="flex flex-wrap items-center gap-3">
-          <div class="rounded-xl border-2 border-[#8C6B32] bg-[#FCF8EE] px-4 py-2.5 text-center shadow-sm">
-            <div id="totalPeopleCount" class="text-2xl sm:text-3xl font-bold text-[#6E2C26] leading-none">81</div>
+          <div class="rounded-xl border-2 border-[#8C6B32] bg-[#FCF8EE] px-4 py-2.5 text-center shadow-sm min-w-[125px]">
+            <div id="totalPeopleCount" class="text-2xl sm:text-3xl font-bold text-[#6E2C26] leading-none">--</div>
             <div class="text-[11px] uppercase tracking-wider text-[#5C4936] font-semibold mt-1">Personas registradas</div>
           </div>
-          <div class="rounded-xl border border-[#8C6B32]/60 bg-[#F4EAD2] px-3.5 py-2 text-xs text-[#5C4936] leading-snug">
-            <div><strong>Rango:</strong> P001 – P081</div>
-            <div id="loadedCountNote">81 integrantes en el árbol</div>
+          <div class="rounded-xl border border-[#8C6B32]/60 bg-[#F4EAD2] px-3.5 py-2 text-xs text-[#5C4936] leading-snug space-y-1">
+            <div id="syncStatus" class="font-semibold text-[#4A5238]">Conectando con Google Sheets...</div>
+            <button id="refreshDataBtn" type="button" class="btn-vintage px-2.5 py-1 text-[11px] font-bold">
+              ↻ Actualizar datos
+            </button>
           </div>
         </div>
       </div>
 
-      <!-- Buscador rápido y acciones globales -->
+      <!-- Buscador y acciones globales -->
       <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="relative flex-1 max-w-md">
           <input
@@ -264,41 +262,46 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <button id="homeViewBtn" class="btn-gold px-3.5 py-2 text-xs sm:text-sm font-bold">
+          <button id="homeViewBtn" type="button" class="btn-gold px-3.5 py-2 text-xs sm:text-sm font-bold">
             Inicio: Alexander (P001)
           </button>
-          <button id="expandAllBtn" class="btn-vintage px-3 py-2 text-xs sm:text-sm font-semibold">
+          <button id="expandAllBtn" type="button" class="btn-vintage px-3 py-2 text-xs sm:text-sm font-semibold">
             Expandir todo (+)
           </button>
-          <button id="collapseAllBtn" class="btn-vintage px-3 py-2 text-xs sm:text-sm font-semibold">
+          <button id="collapseAllBtn" type="button" class="btn-vintage px-3 py-2 text-xs sm:text-sm font-semibold">
             Colapsar todo (−)
           </button>
         </div>
       </div>
 
-      <!-- Barra de enlaces a las 15 subfamilias agrupadas -->
+      <!-- Enlaces rápidos a las subfamilias agrupados en Rama Paterna y Rama Materna -->
       <div class="mt-5 pt-4 border-t border-[#8C6B32]/30">
         <div class="flex items-center justify-between gap-2 mb-2.5">
           <h2 class="text-xs uppercase tracking-[0.2em] text-[#6B5335] font-bold">
-            Enlaces rápidos a las Subfamilias del Árbol
+            Enlaces rápidos a las Subfamilias
           </h2>
-          <span class="text-[11px] text-[#5C4936] italic hidden sm:inline">Toca cualquier rama para enfocarla o colapsa cada grupo</span>
+          <span class="text-[11px] text-[#5C4936] italic hidden sm:inline">Colapsa o expande cada rama</span>
         </div>
         <div id="subfamilyNav" class="space-y-3"></div>
       </div>
     </header>
 
     <!-- CONTENEDOR PRINCIPAL DEL ÁRBOL -->
-    <main id="treeStage" class="atlas-sheet p-4 sm:p-6 md:p-8 fade-in-sheet"></main>
+    <main id="treeStage" class="atlas-sheet p-4 sm:p-6 md:p-8 fade-in-sheet">
+      <div class="text-center py-10 space-y-2">
+        <p class="text-lg font-bold text-[#6E2C26]">Cargando árbol genealógico...</p>
+        <p class="text-sm text-[#5C4936] italic">Consultando pestañas Personas y Relaciones desde Google Sheets.</p>
+      </div>
+    </main>
 
-    <!-- NOTA FINAL DE SOLO LECTURA -->
+    <!-- PIE DE PÁGINA -->
     <footer class="text-center text-xs text-[#E5D7B9]/85 py-2 px-3 space-y-1">
       <p>Archivo de consulta pública en modo <strong>100% solo lectura</strong> · Familia Cornejo Piña</p>
-      <p class="opacity-80">Las fotografías se leen automáticamente desde la carpeta <code>fotos/{ID}.JPG</code> del repositorio.</p>
+      <p class="opacity-80">Las fotografías se leen automáticamente desde <code>fotos/{ID}.JPG</code> en el repositorio.</p>
     </footer>
   </div>
 
-  <!-- MODAL DE FICHA DE PERSONA (SOLO LECTURA) -->
+  <!-- MODAL DE FICHA DE PERSONA (SOLO LECTURA, 4 NIVELES) -->
   <div id="personModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-3 sm:p-5">
     <div class="atlas-sheet w-full max-w-2xl p-5 sm:p-6 max-h-[90vh] overflow-y-auto space-y-4">
       <div class="flex items-start justify-between gap-3 border-b border-[#8C6B32]/35 pb-3.5">
@@ -310,7 +313,7 @@
             <p id="modalSubtitle" class="text-xs sm:text-sm text-[#5C4936] italic mt-0.5"></p>
           </div>
         </div>
-        <button id="closeModalBtn" class="btn-vintage px-3 py-1.5 text-sm font-bold shrink-0" aria-label="Cerrar ficha">✕</button>
+        <button id="closeModalBtn" type="button" class="btn-vintage px-3 py-1.5 text-sm font-bold shrink-0" aria-label="Cerrar ficha">✕</button>
       </div>
 
       <!-- Datos biográficos -->
@@ -321,19 +324,19 @@
         <div><strong>Notas:</strong> <span id="modalNotes"></span></div>
       </div>
 
-      <!-- Ascendencia -->
+      <!-- Ascendencia (4 niveles) -->
       <div class="bg-[#FCF8EE] border border-[#8C6B32]/40 rounded-xl p-3.5 space-y-2">
         <h4 class="text-sm font-bold text-[#6E2C26] uppercase tracking-wider">Ascendencia (Padres, Abuelos, Bisabuelos y Tatarabuelos)</h4>
         <div id="modalAncestry" class="space-y-2"></div>
       </div>
 
-      <!-- Parejas / Uniones y sus hijos agrupados por cada unión -->
+      <!-- Parejas / Uniones e hijos separados por unión -->
       <div class="bg-[#FCF8EE] border border-[#8C6B32]/40 rounded-xl p-3.5 space-y-3">
-        <h4 class="text-sm font-bold text-[#4A5238] uppercase tracking-wider">Uniones y Descendencia (Agrupada por pareja)</h4>
+        <h4 class="text-sm font-bold text-[#4A5238] uppercase tracking-wider">Uniones y Descendencia por Pareja</h4>
         <div id="modalUnionsAndChildren" class="space-y-3"></div>
       </div>
 
-      <!-- Descendencia extendida -->
+      <!-- Descendencia extendida (4 niveles) -->
       <div class="bg-[#FCF8EE] border border-[#8C6B32]/40 rounded-xl p-3.5 space-y-2">
         <h4 class="text-sm font-bold text-[#4A5238] uppercase tracking-wider">Descendencia Extendida (Hijos, Nietos, Bisnietos y Tataranietos)</h4>
         <div id="modalExtendedDescendants" class="space-y-2"></div>
@@ -343,148 +346,59 @@
 
   <script>
     /**
-     * BASE DE DATOS GENEALÓGICA COMPLETA — FAMILIA CORNEJO PIÑA
-     * Total oficial de la estructura: 81 personas (P001 a P081).
-     * Nomenclatura estricta: "Fagundez" (con Z), "Gómes" (con S),
-     * "Rossi", "Yennair", "Hivonys", "Ivonne", "Valerina", "Zulay", "Yaluz".
+     * CONFIGURACIÓN DE ENLACES EN VIVO (GOOGLE SHEETS CSV)
      */
-    const OFFICIAL_TOTAL = 81;
-
-    const PEOPLE = {
-      P001: { id: "P001", name: "Alexander José Cornejo Piña", gen: "Gen 0", sex: "M", branch: "Troncal", birthDate: "1979-01-12", birthPlace: "La Candelaria, Caracas, Distrito Federal", father: "P002", mother: "P003", notes: "Rama principal del árbol genealógico." },
-      P002: { id: "P002", name: "Pedro Cornejo Rojas", gen: "Gen -1", sex: "M", branch: "Paterna", birthDate: "1957-06-09", birthPlace: "Maracay, Estado Aragua", father: "P008", mother: "P009", notes: "Padre de Alexander y Zoiret." },
-      P003: { id: "P003", name: "María Rosario Piña Fagundez", gen: "Gen -1", sex: "F", branch: "Materna", birthDate: "1951-04-17", birthPlace: "Santa Lucía, Estado Miranda", father: "P021", mother: "P022", notes: "Madre de Alexander y Zoiret." },
-      P004: { id: "P004", name: "Zoiret Carolina Cornejo Piña", gen: "Gen 0", sex: "F", branch: "Paterna / Materna", birthDate: "1985-01-30", birthPlace: "Caricuao, Caracas, Distrito Federal", father: "P002", mother: "P003", notes: "Hermana de Alexander; pareja de Daniel Alexander Villegas Hidalgo." },
-      P005: { id: "P005", name: "Ivonne Josefina Noriega Moya", gen: "Gen 0", sex: "F", branch: "Política (Noriega Moya)", birthDate: "1992-09-19", birthPlace: "Carúpano, Estado Sucre", notes: "Pareja de Alexander José Cornejo Piña." },
-      P006: { id: "P006", name: "María Alexandra Cornejo Noriega", gen: "Gen +1", sex: "F", branch: "Descendencia", birthDate: "2016-12-17", birthPlace: "Cumaná, Estado Sucre", father: "P001", mother: "P005", notes: "Hija de Alexander e Ivonne." },
-      P007: { id: "P007", name: "Hivonys Alejandra Cornejo Noriega", gen: "Gen +1", sex: "F", branch: "Descendencia", birthDate: "2016-12-17", birthPlace: "Cumaná, Estado Sucre", father: "P001", mother: "P005", notes: "Hija de Alexander e Ivonne." },
-
-      P008: { id: "P008", name: "Joaquín Cornejo Lugo", gen: "Gen -2", sex: "M", branch: "Paterna", notes: "Abuelo paterno. 1ª unión con Zoila Rosa Rojas (P009) y 2ª unión con Cristina Mieres (P014)." },
-      P009: { id: "P009", name: "Zoila Rosa Rojas", gen: "Gen -2", sex: "F", branch: "Paterna", notes: "Abuela paterna. 1ª unión con Joaquín Cornejo Lugo (P008) y 2ª unión con Gonzalo Aguirre (P019)." },
-      P010: { id: "P010", name: "José Joaquín Cornejo Rojas", gen: "Gen -1", sex: "M", branch: "Paterna", father: "P008", mother: "P009", notes: "Tío paterno; pareja de Marielena Pérez (P050)." },
-      P011: { id: "P011", name: "Eduardo Cornejo Rojas", gen: "Gen -1", sex: "M", branch: "Paterna", father: "P008", mother: "P009", notes: "Tío paterno; pareja de Zamari Camejo (P054)." },
-      P012: { id: "P012", name: "Yelit del Carmen Cornejo Rojas", gen: "Gen -1", sex: "F", branch: "Paterna", father: "P008", mother: "P009", notes: "Tía paterna; pareja de José Ángel Medina (P057)." },
-      P013: { id: "P013", name: "Carmen Ramona Cornejo Rojas", gen: "Gen -1", sex: "F", branch: "Paterna", father: "P008", mother: "P009", notes: "Tía paterna; pareja de Luis Gómes (P058)." },
-
-      P014: { id: "P014", name: "Cristina Mieres", gen: "Gen -2", sex: "F", branch: "Paterna (Mieres)", notes: "2ª unión de Joaquín Cornejo Lugo (P008)." },
-      P015: { id: "P015", name: "Rossi Cornejo Mieres", gen: "Gen -1", sex: "F", branch: "Paterna (Cornejo Mieres)", father: "P008", mother: "P014", notes: "Hija de la 2ª unión de Joaquín Cornejo Lugo y Cristina Mieres." },
-      P016: { id: "P016", name: "Yennair Cornejo Mieres", gen: "Gen -1", sex: "F", branch: "Paterna (Cornejo Mieres)", father: "P008", mother: "P014", notes: "Pareja de Antonio Fernando Jardim Goncalves (P064)." },
-      P017: { id: "P017", name: "Nixon Cornejo Mieres", gen: "Gen -1", sex: "M", branch: "Paterna (Cornejo Mieres)", father: "P008", mother: "P014", notes: "Hijo de Joaquín Cornejo Lugo y Cristina Mieres." },
-      P018: { id: "P018", name: "Henry Cornejo Mieres", gen: "Gen -1", sex: "M", branch: "Paterna (Cornejo Mieres)", father: "P008", mother: "P014", notes: "Hijo de Joaquín Cornejo Lugo y Cristina Mieres." },
-
-      P019: { id: "P019", name: "Gonzalo Aguirre", gen: "Gen -2", sex: "M", branch: "Paterna (Aguirre)", notes: "2ª unión de Zoila Rosa Rojas (P009)." },
-      P020: { id: "P020", name: "Luz Mary Aguirre Rojas", gen: "Gen -1", sex: "F", branch: "Paterna (Aguirre Rojas)", father: "P019", mother: "P009", notes: "Hija de Gonzalo Aguirre y Zoila Rosa Rojas." },
-
-      P021: { id: "P021", name: "Pedro José Piña Ramírez", gen: "Gen -2", sex: "M", branch: "Materna", notes: "Abuelo materno; pareja de Valerina Fagundez Díaz (P022)." },
-      P022: { id: "P022", name: "Valerina Fagundez Díaz", gen: "Gen -2", sex: "F", branch: "Materna", birthDate: "1925-12-09", birthPlace: "Santa Lucía, Estado Miranda", father: "P024", mother: "P025", notes: "Abuela materna." },
-      P023: { id: "P023", name: "José Eduardo Piña Fagundez", gen: "Gen -1", sex: "M", branch: "Materna", father: "P021", mother: "P022", notes: "Tío materno; pareja de Zulay Blanco (P077)." },
-
-      P024: { id: "P024", name: "Guillermo Fagundez", gen: "Gen -3", sex: "M", branch: "Materna (Fagundez)", notes: "Bisabuelo materno; pareja de Cruz Alejandra Díaz de Fagundes (P025)." },
-      P025: { id: "P025", name: "Cruz Alejandra Díaz de Fagundes", gen: "Gen -3", sex: "F", branch: "Materna (Fagundez Díaz)", notes: "Bisabuela materna; pareja de Guillermo Fagundez (P024)." },
-      P026: { id: "P026", name: "Agustín Fagundez Díaz", gen: "Gen -2", sex: "M", branch: "Materna (Fagundez Díaz)", father: "P024", mother: "P025", notes: "Tío abuelo materno." },
-      P027: { id: "P027", name: "Ubensa Fagundez Díaz", gen: "Gen -2", sex: "F", branch: "Materna (Fagundez Díaz)", father: "P024", mother: "P025", notes: "Tía abuela materna." },
-      P028: { id: "P028", name: "Ema Fagundez Díaz", gen: "Gen -2", sex: "F", branch: "Materna (Fagundez Díaz)", father: "P024", mother: "P025", notes: "Tía abuela materna." },
-      P029: { id: "P029", name: "Irma Fagundez Díaz", gen: "Gen -2", sex: "F", branch: "Materna (Fagundez Díaz)", father: "P024", mother: "P025", notes: "Tía abuela materna." },
-      P030: { id: "P030", name: "Cruz Elisa Fagundez Díaz", gen: "Gen -2", sex: "F", branch: "Materna (Fagundez Díaz)", father: "P024", mother: "P025", notes: "Tía abuela materna." },
-
-      P031: { id: "P031", name: "Pedro Alberto Fagundez", gen: "Gen -1", sex: "M", branch: "Materna (Fagundez)", mother: "P030", notes: "1ª unión con Alicia Soto (P037) y 2ª unión con Rubys Cabello (P041)." },
-      P032: { id: "P032", name: "Sara Fagundez", gen: "Gen -1", sex: "F", branch: "Materna (Fagundez)", mother: "P030", notes: "Pareja de Cruz Caraballo (P045)." },
-      P033: { id: "P033", name: "William Nolasco Fagundez", gen: "Gen -1", sex: "M", branch: "Materna (Fagundez)", mother: "P030", notes: "Hijo de Cruz Elisa Fagundez Díaz." },
-
-      P037: { id: "P037", name: "Alicia Soto", gen: "Gen -1", sex: "F", branch: "Materna (Soto)", notes: "1ª unión (Ex-pareja) de Pedro Alberto Fagundez (P031)." },
-      P039: { id: "P039", name: "Yudith Fagundez Soto", gen: "Gen 0", sex: "F", branch: "Materna (Fagundez Soto)", father: "P031", mother: "P037", notes: "Hijas previas Mata Fagundez y unión con Antonio José Galantón Mora (P073)." },
-      P041: { id: "P041", name: "Rubys Cabello", gen: "Gen -1", sex: "F", branch: "Materna (Cabello)", notes: "2ª unión / Pareja actual de Pedro Alberto Fagundez (P031)." },
-      P045: { id: "P045", name: "Cruz Caraballo", gen: "Gen -1", sex: "M", branch: "Materna (Caraballo)", notes: "Pareja de Sara Fagundez (P032)." },
-
-      P050: { id: "P050", name: "Marielena Pérez", gen: "Gen -1", sex: "F", branch: "Paterna (Pérez)", notes: "Pareja de José Joaquín Cornejo Rojas (P010)." },
-      P054: { id: "P054", name: "Zamari Camejo", gen: "Gen -1", sex: "F", branch: "Paterna (Camejo)", notes: "Pareja de Eduardo Cornejo Rojas (P011)." },
-      P057: { id: "P057", name: "José Ángel Medina", gen: "Gen -1", sex: "M", branch: "Paterna (Medina)", notes: "Pareja de Yelit del Carmen Cornejo Rojas (P012)." },
-      P058: { id: "P058", name: "Luis Gómes", gen: "Gen -1", sex: "M", branch: "Paterna (Gómes)", notes: "Apellido de origen portugués (Gómes con S). Pareja de Carmen Ramona Cornejo Rojas (P013)." },
-      P064: { id: "P064", name: "Antonio Fernando Jardim Goncalves", gen: "Gen -1", sex: "M", branch: "Paterna (Jardim Goncalves)", notes: "Pareja de Yennair Cornejo Mieres (P016)." },
-
-      P067: { id: "P067", name: "Daniel Alexander Villegas Hidalgo", gen: "Gen 0", sex: "M", branch: "Política (Villegas Hidalgo)", notes: "Pareja de Zoiret Carolina Cornejo Piña (P004)." },
-      P068: { id: "P068", name: "Dayret Mitzay Villegas Cornejo", gen: "Gen +1", sex: "F", branch: "Descendencia (Villegas Cornejo)", father: "P067", mother: "P004", notes: "Hija de Daniel Alexander Villegas Hidalgo y Zoiret Carolina Cornejo Piña." },
-      P069: { id: "P069", name: "Danyret Melanny Villegas Cornejo", gen: "Gen +1", sex: "F", branch: "Descendencia (Villegas Cornejo)", father: "P067", mother: "P004", notes: "Hija de Daniel Alexander Villegas Hidalgo y Zoiret Carolina Cornejo Piña." },
-      P070: { id: "P070", name: "Derek Alejandro Villegas Cornejo", gen: "Gen +1", sex: "M", branch: "Descendencia (Villegas Cornejo)", father: "P067", mother: "P004", notes: "Hijo de Daniel Alexander Villegas Hidalgo y Zoiret Carolina Cornejo Piña." },
-
-      P071: { id: "P071", name: "Innoys Veneidys Mata Fagundez", gen: "Gen +1", sex: "F", branch: "Materna (Mata Fagundez)", mother: "P039", notes: "Hija de Yudith Fagundez Soto." },
-      P072: { id: "P072", name: "Yoneidys Nathaly Mata Fagundez", gen: "Gen +1", sex: "F", branch: "Materna (Mata Fagundez)", mother: "P039", notes: "Hija de Yudith Fagundez Soto." },
-      P073: { id: "P073", name: "Antonio José Galantón Mora", gen: "Gen 0", sex: "M", branch: "Materna (Galantón Mora)", notes: "Unión / pareja de Yudith Fagundez Soto (P039)." },
-      P074: { id: "P074", name: "Christopher Galantón Fagundez", gen: "Gen +1", sex: "M", branch: "Materna (Galantón Fagundez)", father: "P073", mother: "P039", notes: "Hijo de Antonio José Galantón Mora y Yudith Fagundez Soto." },
-
-      P075: { id: "P075", name: "José Ángel Medina Cornejo", gen: "Gen 0", sex: "M", branch: "Paterna (Medina Cornejo)", father: "P057", mother: "P012", notes: "Hijo de José Ángel Medina y Yelit del Carmen Cornejo Rojas." },
-      P076: { id: "P076", name: "Miguel Ángel Medina Cornejo", gen: "Gen 0", sex: "M", branch: "Paterna (Medina Cornejo)", father: "P057", mother: "P012", notes: "Hijo de José Ángel Medina y Yelit del Carmen Cornejo Rojas." },
-
-      P077: { id: "P077", name: "Zulay Blanco", gen: "Gen -1", sex: "F", branch: "Materna (Blanco)", notes: "Esposa de José Eduardo Piña Fagundez (P023)." },
-      P078: { id: "P078", name: "Yaluz Airam Piña Blanco", gen: "Gen 0", sex: "F", branch: "Materna (Piña Blanco)", father: "P023", mother: "P077", notes: "Hija de José Eduardo Piña Fagundez y Zulay Blanco." },
-
-      P079: { id: "P079", name: "Walter Iván Avendaño Márquez", gen: "Gen -1", sex: "M", branch: "Paterna (Avendaño Márquez)", notes: "Esposo de Luz Mary Aguirre Rojas (P020); padre de Génesis Gabriela y Sofía Nazareth." },
-      P080: { id: "P080", name: "Génesis Gabriela Avendaño Aguirre", gen: "Gen 0", sex: "F", branch: "Paterna (Avendaño Aguirre)", father: "P079", mother: "P020", notes: "Hija de Walter Iván Avendaño Márquez y Luz Mary Aguirre Rojas." },
-      P081: { id: "P081", name: "Sofía Nazareth Avendaño Aguirre", gen: "Gen 0", sex: "F", branch: "Paterna (Avendaño Aguirre)", father: "P079", mother: "P020", notes: "Hija de Walter Iván Avendaño Márquez y Luz Mary Aguirre Rojas." }
+    const CSV_SOURCES = {
+      personas: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRMwu5QX1wy5rjjkQnaiaLNdndO3jHUvGq4s4kYkcY9lLn77pNkJ8dJTQTeKH34Z-1Gfy6dritmLF3D/pub?gid=0&single=true&output=csv",
+      relaciones: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRMwu5QX1wy5rjjkQnaiaLNdndO3jHUvGq4s4kYkcY9lLn77pNkJ8dJTQTeKH34Z-1Gfy6dritmLF3D/pub?gid=1&single=true&output=csv"
     };
 
+    const PHOTO_EXTS = ["JPG", "jpg", "jpeg", "png", "webp"];
+
     /**
-     * Uniones estrictamente separadas para que nunca se mezclen los hijos de distintas parejas.
+     * ESTADO EN MEMORIA (100% SOLO LECTURA, SIN LOCALSTORAGE)
      */
-    const UNIONS = [
-      { id: "u-troncal-padres", label: "Unión Troncal", kind: "Pareja actual", partners: ["P002", "P003"], children: ["P001", "P004"] },
-      { id: "u-alexander", label: "Pareja actual", kind: "Pareja actual", partners: ["P001", "P005"], children: ["P006", "P007"] },
-      { id: "u-zoiret", label: "Pareja actual", kind: "Pareja actual", partners: ["P004", "P067"], children: ["P068", "P069", "P070"] },
+    let PEOPLE = {};
+    let UNIONS = [];
+    let RELATIONS_COUNT = 0;
 
-      { id: "u-joaquin-1", label: "1ª unión (Ex-pareja)", kind: "Ex-pareja", partners: ["P008", "P009"], children: ["P002", "P010", "P011", "P012", "P013"] },
-      { id: "u-joaquin-2", label: "2ª unión / Pareja actual", kind: "Pareja actual", partners: ["P008", "P014"], children: ["P015", "P016", "P017", "P018"] },
-      { id: "u-zoila-2", label: "2ª unión / Pareja actual", kind: "Pareja actual", partners: ["P009", "P019"], children: ["P020"] },
-      { id: "u-avendano-aguirre", label: "Unión Avendaño Aguirre", kind: "Pareja actual", partners: ["P079", "P020"], children: ["P080", "P081"] },
-
-      { id: "u-cornejo-perez", label: "Unión Cornejo Pérez", kind: "Pareja actual", partners: ["P010", "P050"], children: [] },
-      { id: "u-cornejo-camejo", label: "Unión Cornejo Camejo", kind: "Pareja actual", partners: ["P011", "P054"], children: [] },
-      { id: "u-medina-cornejo", label: "Unión Medina Cornejo", kind: "Pareja actual", partners: ["P012", "P057"], children: ["P075", "P076"] },
-      { id: "u-gomes-cornejo", label: "Unión Gómes Cornejo", kind: "Pareja actual", partners: ["P013", "P058"], children: [] },
-      { id: "u-jardim-cornejo", label: "Unión Jardim Cornejo", kind: "Pareja actual", partners: ["P016", "P064"], children: [] },
-
-      { id: "u-pina-fagundez", label: "Unión Piña Fagundez", kind: "Pareja actual", partners: ["P021", "P022"], children: ["P003", "P023"] },
-      { id: "u-pina-blanco", label: "Unión Piña Blanco", kind: "Pareja actual", partners: ["P023", "P077"], children: ["P078"] },
-      { id: "u-fagundez-diaz", label: "Bisabuelos Fagundez Díaz", kind: "Pareja actual", partners: ["P024", "P025"], children: ["P022", "P026", "P027", "P028", "P029", "P030"] },
-
-      { id: "u-pedro-alberto-1", label: "1ª unión (Ex-pareja)", kind: "Ex-pareja", partners: ["P031", "P037"], children: ["P039"] },
-      { id: "u-pedro-alberto-2", label: "2ª unión / Pareja actual", kind: "Pareja actual", partners: ["P031", "P041"], children: [] },
-      { id: "u-sara-cruz", label: "Unión Caraballo Fagundez", kind: "Pareja actual", partners: ["P032", "P045"], children: [] },
-
-      { id: "u-yudith-1", label: "Descendencia previa (Mata Fagundez)", kind: "Ex-pareja", partners: ["P039"], children: ["P071", "P072"] },
-      { id: "u-yudith-2", label: "Unión / Pareja actual (Galantón Fagundez)", kind: "Pareja actual", partners: ["P039", "P073"], children: ["P074"] }
-    ];
+    const collapsedUnions = new Set();
+    const collapsedSubfamilyGroups = new Set();
+    let activeView = "inicio"; // "inicio" o id de subfamilia
 
     /**
-     * Las 15 subfamilias exactas solicitadas para navegación rápida.
+     * DEFINICIÓN DE SUBFAMILIAS AGRUPADAS EN RAMA PATERNA Y RAMA MATERNA
      */
     const SUBFAMILIAS = [
-      { id: "sf-1", group: "paterna", title: "1. Troncal / Paterna: Cornejo Piña", subtitle: "Alexander, padres, pareja, hijas y hermana (enlace troncal)", unions: ["u-troncal-padres", "u-alexander"], singles: [] },
-      { id: "sf-2", group: "materna", title: "2. Villegas Cornejo (Troncal/Mixto)", subtitle: "Zoiret Carolina Cornejo Piña y Daniel Alexander Villegas Hidalgo", unions: ["u-zoiret"], singles: [] },
-      { id: "sf-3", group: "paterna", title: "3. Paterna — Cornejo Rojas", subtitle: "1ª unión (Ex-pareja) de Joaquín Cornejo Lugo y Zoila Rosa Rojas", unions: ["u-joaquin-1"], singles: [] },
-      { id: "sf-4", group: "paterna", title: "4. Paterna — Cornejo Mieres", subtitle: "2ª unión de Joaquín Cornejo Lugo y Cristina Mieres", unions: ["u-joaquin-2"], singles: [] },
-      { id: "sf-5", group: "paterna", title: "5. Paterna — Aguirre Rojas / Avendaño Aguirre", subtitle: "2ª unión de Zoila Rosa Rojas y Gonzalo Aguirre; descendencia Avendaño Aguirre", unions: ["u-zoila-2", "u-avendano-aguirre"], singles: [] },
-      { id: "sf-6", group: "paterna", title: "6. Paterna — Cornejo Pérez", subtitle: "José Joaquín Cornejo Rojas y Marielena Pérez", unions: ["u-cornejo-perez"], singles: [] },
-      { id: "sf-7", group: "paterna", title: "7. Paterna — Cornejo Camejo", subtitle: "Eduardo Cornejo Rojas y Zamari Camejo", unions: ["u-cornejo-camejo"], singles: [] },
-      { id: "sf-8", group: "paterna", title: "8. Paterna — Medina Cornejo", subtitle: "Yelit del Carmen Cornejo Rojas y José Ángel Medina", unions: ["u-medina-cornejo"], singles: [] },
-      { id: "sf-9", group: "paterna", title: "9. Paterna — Gómes Cornejo", subtitle: "Carmen Ramona Cornejo Rojas y Luis Gómes", unions: ["u-gomes-cornejo"], singles: [] },
-      { id: "sf-10", group: "paterna", title: "10. Paterna — Jardim Cornejo", subtitle: "Yenair Cornejo Mieres y Antonio Fernando Jardim Goncalves", unions: ["u-jardim-cornejo"], singles: [] },
-      { id: "sf-11", group: "materna", title: "11. Materna — Piña Fagundez", subtitle: "Pedro José Piña Ramírez y Valerina Fagundez Díaz", unions: ["u-pina-fagundez"], singles: [] },
-      { id: "sf-12", group: "materna", title: "12. Materna — Piña Blanco", subtitle: "José Eduardo Piña Fagundez y Zulay Blanco", unions: ["u-pina-blanco"], singles: [] },
-      { id: "sf-13", group: "materna", title: "13. Materna — Fagundez Díaz", subtitle: "Bisabuelos Guillermo Fagundez y Cruz Alejandra Díaz de Fagundes", unions: ["u-fagundez-diaz"], singles: [] },
-      { id: "sf-14", group: "materna", title: "14. Materna — Fagundez Soto / Cabello / Caraballo", subtitle: "Pedro Alberto (2 uniones separadas), Sara y William Nolasco", unions: ["u-pedro-alberto-1", "u-pedro-alberto-2", "u-sara-cruz"], singles: ["P033"] },
-      { id: "sf-15", group: "materna", title: "15. Materna — Mata Fagundez / Galantón Fagundez", subtitle: "Yudith Fagundez Soto: descendencia previa y unión con Antonio José Galantón Mora", unions: ["u-yudith-1", "u-yudith-2"], singles: [] }
+      // Rama Paterna
+      { id: "sf-troncal", group: "paterna", title: "Troncal: Cornejo Piña", subtitle: "Alexander (P001), sus padres (P002 y P003), pareja e hijas (enlace troncal)", partnerIds: ["P002", "P001"], exactPairs: [["P002", "P003"], ["P001", "P005"]] },
+      { id: "sf-cornejo-rojas", group: "paterna", title: "Cornejo Rojas", subtitle: "Joaquín Cornejo Lugo (P008) y Zoila Rosa Rojas (P009)", exactPairs: [["P008", "P009"]] },
+      { id: "sf-cornejo-mieres", group: "paterna", title: "Cornejo Mieres", subtitle: "Joaquín Cornejo Lugo (P008) y Cristina Mieres (P014)", exactPairs: [["P008", "P014"]] },
+      { id: "sf-aguirre-rojas", group: "paterna", title: "Aguirre Rojas / Avendaño Aguirre", subtitle: "Zoila Rosa Rojas (P009) con Gonzalo Aguirre (P019) y descendencia de Luz Mary (P020)", exactPairs: [["P009", "P019"], ["P020", "P079"]], partnerIds: ["P019", "P020"] },
+      { id: "sf-cornejo-perez", group: "paterna", title: "Cornejo Pérez", subtitle: "José Joaquín Cornejo Rojas (P010) y Marielena Pérez (P050)", partnerIds: ["P010"] },
+      { id: "sf-cornejo-camejo", group: "paterna", title: "Cornejo Camejo", subtitle: "Eduardo Cornejo Rojas (P011) y Zamari Camejo (P054)", partnerIds: ["P011"] },
+      { id: "sf-medina-cornejo", group: "paterna", title: "Medina Cornejo", subtitle: "Yelit del Carmen Cornejo Rojas (P012) y José Ángel Medina (P057)", partnerIds: ["P012"] },
+      { id: "sf-gomes-cornejo", group: "paterna", title: "Gómes Cornejo", subtitle: "Carmen Ramona Cornejo Rojas (P013) y Luis Gómes (P058)", partnerIds: ["P013"] },
+      { id: "sf-rossi", group: "paterna", title: "Rossi Cornejo Mieres", subtitle: "Rossi Cornejo Mieres (P015) y descendencia", partnerIds: ["P015"] },
+      { id: "sf-jardim-cornejo", group: "paterna", title: "Jardim Cornejo", subtitle: "Yennair Cornejo Mieres (P016) y Antonio Fernando Jardim Goncalves (P064)", partnerIds: ["P016"] },
+
+      // Rama Materna
+      { id: "sf-villegas-cornejo", group: "materna", title: "Villegas Cornejo (Troncal/Mixto)", subtitle: "Zoiret Carolina Cornejo Piña (P004) y Daniel Alexander Villegas Hidalgo (P067)", partnerIds: ["P004"] },
+      { id: "sf-pina-fagundez", group: "materna", title: "Piña Fagundez", subtitle: "Pedro José Piña Ramírez (P021) y Valerina Fagundez Díaz (P022)", exactPairs: [["P021", "P022"]] },
+      { id: "sf-pina-blanco", group: "materna", title: "Piña Blanco", subtitle: "José Eduardo Piña Fagundez (P023) y Zulay Blanco (P077)", partnerIds: ["P023"] },
+      { id: "sf-fagundez-diaz", group: "materna", title: "Fagundez Díaz", subtitle: "Bisabuelos Guillermo Fagundez (P024) y Cruz Alejandra Díaz de Fagundes (P025)", exactPairs: [["P024", "P025"]] },
+      { id: "sf-fagundez-soto-cabello", group: "materna", title: "Fagundez Soto / Cabello / Caraballo", subtitle: "Pedro Alberto Fagundez (P031, uniones separadas), Sara (P032) y hermanos", partnerIds: ["P031", "P032"], singleIds: ["P033", "P034", "P035", "P036"] },
+      { id: "sf-yudith", group: "materna", title: "Mata Fagundez / Galantón Fagundez", subtitle: "Yudith Fagundez Soto (P039) y sus uniones/descendencia", partnerIds: ["P039"] }
     ];
 
     const SUBFAMILY_GROUPS = [
-      { id: "materna", label: "Rama Materna" },
-      { id: "paterna", label: "Rama Paterna" }
+      { id: "paterna", label: "Rama Paterna", note: "Incluye el núcleo troncal Cornejo Piña y las ramas Cornejo Rojas, Cornejo Mieres, Aguirre Rojas / Avendaño Aguirre, Cornejo Pérez, Cornejo Camejo, Medina Cornejo, Gómes Cornejo y Jardim Cornejo." },
+      { id: "materna", label: "Rama Materna", note: "Incluye el enlace troncal/mixto Villegas Cornejo y las ramas Piña Fagundez, Piña Blanco, Fagundez Díaz y descendencia Fagundez." }
     ];
 
-    const PHOTO_EXTS = ["JPG", "jpg", "jpeg", "png", "webp"];
-    const collapsedUnions = new Set();
-    const collapsedSubfamilyGroups = new Set();
-    let activeView = "inicio"; // "inicio" o id de subfamilia ("sf-1" .. "sf-15")
-
+    /* ------------------------------------------------------------------
+     * UTILIDADES DE PARSEO Y NORMALIZACIÓN
+     * ------------------------------------------------------------------ */
     function escapeHtml(value) {
       return String(value || "")
         .replace(/&/g, "&amp;")
@@ -493,6 +407,293 @@
         .replace(/"/g, "&quot;");
     }
 
+    function normalizeText(value) {
+      return String(value || "")
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function getField(rowObj, candidateNames) {
+      const normalizedKeys = Object.keys(rowObj).reduce((acc, k) => {
+        acc[normalizeText(k)] = rowObj[k];
+        return acc;
+      }, {});
+      for (const name of candidateNames) {
+        const key = normalizeText(name);
+        if (normalizedKeys[key] !== undefined && String(normalizedKeys[key]).trim() !== "") {
+          return String(normalizedKeys[key]).trim();
+        }
+      }
+      return "";
+    }
+
+    /**
+     * Parser CSV robusto: soporta comillas dobles, comillas escapadas y saltos de línea internos.
+     */
+    function parseCSV(text) {
+      const clean = String(text || "").replace(/^\uFEFF/, "");
+      const rows = [];
+      let row = [];
+      let val = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        const next = clean[i + 1];
+
+        if (ch === '"' && inQuotes && next === '"') {
+          val += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === "," && !inQuotes) {
+          row.push(val);
+          val = "";
+        } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+          if (ch === "\r" && next === "\n") i++;
+          row.push(val);
+          if (row.some((cell) => cell.trim() !== "")) rows.push(row);
+          row = [];
+          val = "";
+        } else {
+          val += ch;
+        }
+      }
+
+      if (val.length > 0 || row.length > 0) {
+        row.push(val);
+        if (row.some((cell) => cell.trim() !== "")) rows.push(row);
+      }
+
+      return rows;
+    }
+
+    function tableToObjects(rows, requiredHeaders) {
+      const normalizedRequired = requiredHeaders.map(normalizeText);
+      const headerIdx = rows.findIndex((r) => {
+        const normRow = r.map(normalizeText);
+        return normalizedRequired.every((req) => normRow.includes(req));
+      });
+
+      if (headerIdx === -1) {
+        throw new Error("No se encontraron los encabezados esperados: " + requiredHeaders.join(", "));
+      }
+
+      const headers = rows[headerIdx].map((h) => h.trim());
+      return rows.slice(headerIdx + 1).map((r) => {
+        const obj = {};
+        headers.forEach((h, idx) => {
+          obj[h] = (r[idx] || "").trim();
+        });
+        return obj;
+      });
+    }
+
+    function pairKey(a, b) {
+      return [a, b].sort().join("__");
+    }
+
+    /**
+     * Construye PEOPLE y UNIONS a partir de las filas vivas de Google Sheets.
+     * Separa estrictamente "Ex-pareja de" y "Pareja de" (sin distinguir entre unión y pareja).
+     */
+    function buildGraphFromCSV(personasObjs, relacionesObjs) {
+      const peopleMap = {};
+
+      personasObjs.forEach((row) => {
+        const id = getField(row, ["ID", "Id", "Código"]).toUpperCase();
+        if (!id || !/^P\d+/i.test(id)) return;
+
+        peopleMap[id] = {
+          id: id,
+          name: getField(row, ["Nombre Completo", "Nombre"]),
+          gen: getField(row, ["Generación", "Generacion"]) || "",
+          sex: getField(row, ["Sexo", "Género", "Genero"]),
+          branch: getField(row, ["Rama", "Rama Familiar", "Subfamilia"]),
+          birthDate: getField(row, ["Fecha Nacimiento", "Fecha de Nacimiento", "Nacimiento"]),
+          birthPlace: getField(row, ["Lugar Nacimiento", "Lugar de Nacimiento"]),
+          father: getField(row, ["ID Padre", "Padre"]).toUpperCase(),
+          mother: getField(row, ["ID Madre", "Madre"]).toUpperCase(),
+          notes: getField(row, ["Notas", "Observaciones"])
+        };
+      });
+
+      const unionsByPair = new Map();
+      const childrenByParent = new Map();
+
+      function addChildToParent(parentId, childId) {
+        if (!parentId || !childId || !peopleMap[parentId] || !peopleMap[childId]) return;
+        if (!childrenByParent.has(parentId)) childrenByParent.set(parentId, new Set());
+        childrenByParent.get(parentId).add(childId);
+      }
+
+      // Leer vínculos padre/madre desde Personas
+      Object.values(peopleMap).forEach((p) => {
+        if (p.father && peopleMap[p.father]) addChildToParent(p.father, p.id);
+        if (p.mother && peopleMap[p.mother]) addChildToParent(p.mother, p.id);
+      });
+
+      // Leer pestaña Relaciones
+      let validRelations = 0;
+      relacionesObjs.forEach((row) => {
+        const origen = getField(row, ["ID Origen", "Origen"]).toUpperCase();
+        const destino = getField(row, ["ID Destino", "Destino"]).toUpperCase();
+        const tipoRaw = getField(row, ["Tipo de Relación", "Tipo de Relacion", "Relación", "Relacion"]);
+        if (!origen || !destino || !tipoRaw) return;
+        validRelations += 1;
+
+        const tipo = normalizeText(tipoRaw);
+
+        if (tipo.includes("ex-pareja") || tipo.includes("ex pareja") || tipo.includes("expareja")) {
+          if (peopleMap[origen] && peopleMap[destino]) {
+            const key = pairKey(origen, destino);
+            unionsByPair.set(key, {
+              id: "u-" + key,
+              kind: "Ex-pareja",
+              label: "Ex-pareja / 1ª unión",
+              partners: [origen, destino],
+              children: new Set()
+            });
+          }
+        } else if (tipo.includes("pareja") || tipo.includes("union") || tipo.includes("espos") || tipo.includes("conyuge")) {
+          if (peopleMap[origen] && peopleMap[destino]) {
+            const key = pairKey(origen, destino);
+            if (!unionsByPair.has(key)) {
+              unionsByPair.set(key, {
+                id: "u-" + key,
+                kind: "Pareja actual",
+                label: "Pareja / Unión",
+                partners: [origen, destino],
+                children: new Set()
+              });
+            }
+          }
+        } else if (tipo.includes("padre de") || tipo.includes("madre de")) {
+          addChildToParent(origen, destino);
+          if (peopleMap[destino]) {
+            if (tipo.includes("padre de") && !peopleMap[destino].father) peopleMap[destino].father = origen;
+            if (tipo.includes("madre de") && !peopleMap[destino].mother) peopleMap[destino].mother = origen;
+          }
+        } else if (tipo.includes("hijo de") || tipo.includes("hija de")) {
+          addChildToParent(destino, origen);
+        }
+      });
+
+      // Asignar hijos a la unión exacta de sus dos padres (sin mezclar)
+      const assignedChildren = new Set();
+      Object.values(peopleMap).forEach((child) => {
+        if (child.father && child.mother && peopleMap[child.father] && peopleMap[child.mother]) {
+          const key = pairKey(child.father, child.mother);
+          if (!unionsByPair.has(key)) {
+            unionsByPair.set(key, {
+              id: "u-" + key,
+              kind: "Pareja actual",
+              label: "Pareja / Unión",
+              partners: [child.father, child.mother],
+              children: new Set()
+            });
+          }
+          unionsByPair.get(key).children.add(child.id);
+          assignedChildren.add(child.id);
+        }
+      });
+
+      // Hijos con un solo padre/madre registrado (se muestran en un bloque propio de esa persona)
+      childrenByParent.forEach((childSet, parentId) => {
+        const soloChildren = Array.from(childSet).filter((cid) => !assignedChildren.has(cid));
+        if (soloChildren.length > 0) {
+          const key = "solo__" + parentId;
+          unionsByPair.set(key, {
+            id: "u-" + key,
+            kind: "Descendencia directa",
+            label: "Descendencia registrada",
+            partners: [parentId],
+            children: new Set(soloChildren)
+          });
+        }
+      });
+
+      // Convertir Sets a Arrays ordenados por ID
+      const unionsArray = Array.from(unionsByPair.values()).map((u) => ({
+        id: u.id,
+        kind: u.kind,
+        label: u.label,
+        partners: u.partners,
+        children: Array.from(u.children).sort()
+      }));
+
+      return { peopleMap, unionsArray, validRelations };
+    }
+
+    /**
+     * Descarga ambos CSV en vivo con cache: "no-store" y marca temporal anti-caché.
+     */
+    async function loadLiveData() {
+      const statusEl = document.getElementById("syncStatus");
+      const stage = document.getElementById("treeStage");
+      statusEl.textContent = "Sincronizando con Google Sheets...";
+      statusEl.className = "font-semibold text-[#8C6B32]";
+
+      try {
+        const ts = Date.now();
+        const [resP, resR] = await Promise.all([
+          fetch(CSV_SOURCES.personas + "&t=" + ts, { cache: "no-store" }),
+          fetch(CSV_SOURCES.relaciones + "&t=" + ts, { cache: "no-store" })
+        ]);
+
+        if (!resP.ok || !resR.ok) {
+          throw new Error("Respuesta HTTP inválida al leer los archivos CSV (" + resP.status + " / " + resR.status + ").");
+        }
+
+        const [textP, textR] = await Promise.all([resP.text(), resR.text()]);
+        const rowsP = parseCSV(textP);
+        const rowsR = parseCSV(textR);
+
+        const personasObjs = tableToObjects(rowsP, ["ID", "Nombre Completo"]);
+        const relacionesObjs = tableToObjects(rowsR, ["ID Origen", "Tipo de Relación"]);
+
+        const built = buildGraphFromCSV(personasObjs, relacionesObjs);
+        PEOPLE = built.peopleMap;
+        UNIONS = built.unionsArray;
+        RELATIONS_COUNT = built.validRelations;
+
+        const totalPeople = Object.keys(PEOPLE).length;
+        document.getElementById("totalPeopleCount").textContent = String(totalPeople);
+        statusEl.textContent = "Sincronizado en vivo desde Google Sheets · " + totalPeople + " personas · " + RELATIONS_COUNT + " relaciones";
+        statusEl.className = "font-semibold text-[#4A5238]";
+
+        renderSubfamilyNav();
+        renderStage();
+      } catch (err) {
+        console.error("Error al sincronizar CSV:", err);
+        statusEl.textContent = "Error al conectar con Google Sheets";
+        statusEl.className = "font-semibold text-[#6E2C26]";
+        document.getElementById("totalPeopleCount").textContent = "!";
+
+        stage.innerHTML = "";
+        const errBox = document.createElement("div");
+        errBox.className = "text-center py-8 px-4 space-y-3";
+        errBox.innerHTML =
+          '<p class="text-lg font-bold text-[#6E2C26]">No se pudo descargar la base de datos en vivo</p>' +
+          '<p class="text-sm text-[#5C4936] max-w-xl mx-auto">' +
+          escapeHtml(err.message || "Verifica tu conexión a internet o que las pestañas Personas y Relaciones sigan publicadas como CSV.") +
+          '</p>';
+
+        const retryBtn = document.createElement("button");
+        retryBtn.type = "button";
+        retryBtn.className = "btn-gold px-4 py-2 text-sm font-bold";
+        retryBtn.textContent = "↻ Reintentar conexión";
+        retryBtn.addEventListener("click", loadLiveData);
+        errBox.appendChild(retryBtn);
+        stage.appendChild(errBox);
+      }
+    }
+
+    /* ------------------------------------------------------------------
+     * COMPONENTES VISUALES: RETRATOS, TARJETAS Y RAMAS
+     * ------------------------------------------------------------------ */
     function getInitials(name) {
       const stop = new Set(["de", "del", "la", "las", "los"]);
       return String(name || "")
@@ -537,7 +738,9 @@
 
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "person-card text-left p-3 flex items-center gap-3 w-full sm:w-auto sm:min-w-[245px] max-w-full cursor-pointer " + (opts.featured ? "person-card-featured" : "");
+      btn.className =
+        "person-card text-left p-3 flex items-center gap-3 w-full sm:w-auto sm:min-w-[245px] max-w-full cursor-pointer " +
+        (opts.featured ? "person-card-featured" : "");
       btn.addEventListener("click", function () {
         openPersonModal(personId);
       });
@@ -555,10 +758,12 @@
       idSpan.textContent = p.id;
       topRow.appendChild(idSpan);
 
-      const genSpan = document.createElement("span");
-      genSpan.className = "text-[10px] px-1.5 py-0.5 rounded bg-[#E6D6B7] text-[#5C4936] font-semibold";
-      genSpan.textContent = p.gen;
-      topRow.appendChild(genSpan);
+      if (p.gen) {
+        const genSpan = document.createElement("span");
+        genSpan.className = "text-[10px] px-1.5 py-0.5 rounded bg-[#E6D6B7] text-[#5C4936] font-semibold";
+        genSpan.textContent = p.gen;
+        topRow.appendChild(genSpan);
+      }
 
       if (opts.roleBadge) {
         const badge = document.createElement("span");
@@ -585,16 +790,10 @@
       return btn;
     }
 
-    function getUnionById(id) {
-      return UNIONS.find((u) => u.id === id) || null;
-    }
-
-    function createUnionBlock(unionId) {
-      const u = getUnionById(unionId);
-      if (!u) return null;
-
-      const isCollapsed = collapsedUnions.has(u.id);
-      const isEx = u.kind === "Ex-pareja";
+    function createUnionBlock(unionObj) {
+      if (!unionObj) return null;
+      const isCollapsed = collapsedUnions.has(unionObj.id);
+      const isEx = unionObj.kind === "Ex-pareja";
 
       const box = document.createElement("div");
       box.className = "union-box p-3.5 sm:p-4 space-y-3";
@@ -607,29 +806,25 @@
 
       const pill = document.createElement("span");
       pill.className = "text-[11px] px-2.5 py-0.5 rounded-full font-bold " + (isEx ? "badge-union-1" : "badge-union-2");
-      pill.textContent = u.label;
+      pill.textContent = unionObj.label;
       labelWrap.appendChild(pill);
 
       const countSpan = document.createElement("span");
       countSpan.className = "text-xs text-[#5C4936] italic";
-      countSpan.textContent = u.children.length
-        ? u.children.length + (u.children.length === 1 ? " hijo/a registrado" : " hijos registrados")
-        : "Sin hijos registrados en esta vista";
+      countSpan.textContent = unionObj.children.length
+        ? unionObj.children.length + (unionObj.children.length === 1 ? " hijo/a registrado" : " hijos registrados")
+        : "Sin hijos registrados en esta unión";
       labelWrap.appendChild(countSpan);
-
       header.appendChild(labelWrap);
 
-      if (u.children.length > 0) {
+      if (unionObj.children.length > 0) {
         const toggleBtn = document.createElement("button");
         toggleBtn.type = "button";
         toggleBtn.className = "btn-vintage px-2.5 py-1 text-xs font-bold shrink-0";
-        toggleBtn.textContent = isCollapsed ? "+ Expandir (" + u.children.length + ")" : "− Colapsar";
+        toggleBtn.textContent = isCollapsed ? "+ Expandir (" + unionObj.children.length + ")" : "− Colapsar";
         toggleBtn.addEventListener("click", function () {
-          if (collapsedUnions.has(u.id)) {
-            collapsedUnions.delete(u.id);
-          } else {
-            collapsedUnions.add(u.id);
-          }
+          if (collapsedUnions.has(unionObj.id)) collapsedUnions.delete(unionObj.id);
+          else collapsedUnions.add(unionObj.id);
           renderStage();
         });
         header.appendChild(toggleBtn);
@@ -639,13 +834,12 @@
 
       const partnersRow = document.createElement("div");
       partnersRow.className = "flex flex-wrap items-center gap-2.5";
-
-      u.partners.forEach((pid, idx) => {
+      unionObj.partners.forEach((pid, idx) => {
         if (idx > 0) {
           const sep = document.createElement("span");
           sep.className = "union-divider";
           sep.textContent = isEx ? "×" : "♥";
-          sep.title = isEx ? "1ª unión / Ex-pareja" : "Unión / Pareja";
+          sep.title = isEx ? "Ex-pareja / 1ª unión" : "Pareja / Unión";
           partnersRow.appendChild(sep);
         }
         const card = createPersonCard(pid, {
@@ -655,14 +849,12 @@
         });
         if (card) partnersRow.appendChild(card);
       });
-
       box.appendChild(partnersRow);
 
-      if (u.children.length > 0 && !isCollapsed) {
+      if (unionObj.children.length > 0 && !isCollapsed) {
         const childrenWrap = document.createElement("div");
         childrenWrap.className = "branch-children pt-1 space-y-2.5";
-
-        u.children.forEach((cid) => {
+        unionObj.children.forEach((cid) => {
           const item = document.createElement("div");
           item.className = "branch-item";
           const childCard = createPersonCard(cid, {
@@ -671,21 +863,21 @@
           if (childCard) item.appendChild(childCard);
           childrenWrap.appendChild(item);
         });
-
         box.appendChild(childrenWrap);
       }
 
       return box;
     }
 
+    /* ------------------------------------------------------------------
+     * NAVEGACIÓN POR SUBFAMILIAS (RAMA PATERNA / RAMA MATERNA)
+     * ------------------------------------------------------------------ */
     function renderSubfamilyNav() {
       const nav = document.getElementById("subfamilyNav");
       nav.innerHTML = "";
 
       SUBFAMILY_GROUPS.forEach((grp) => {
         const items = SUBFAMILIAS.filter((sf) => sf.group === grp.id);
-        if (items.length === 0) return;
-
         const isCollapsed = collapsedSubfamilyGroups.has(grp.id);
 
         const groupBox = document.createElement("div");
@@ -694,43 +886,27 @@
         const header = document.createElement("div");
         header.className = "flex items-center justify-between gap-2";
 
-        const titleWrap = document.createElement("div");
-        titleWrap.className = "flex items-center gap-2";
-
         const title = document.createElement("span");
         title.className = "text-xs font-bold uppercase tracking-wider text-[#6E2C26]";
         title.textContent = grp.label + " (" + items.length + ")";
-        titleWrap.appendChild(title);
-
-        header.appendChild(titleWrap);
+        header.appendChild(title);
 
         const toggleBtn = document.createElement("button");
         toggleBtn.type = "button";
         toggleBtn.className = "btn-vintage px-2.5 py-1 text-[11px] font-bold shrink-0";
         toggleBtn.textContent = isCollapsed ? "+ Expandir" : "− Colapsar";
         toggleBtn.addEventListener("click", function () {
-          if (collapsedSubfamilyGroups.has(grp.id)) {
-            collapsedSubfamilyGroups.delete(grp.id);
-          } else {
-            collapsedSubfamilyGroups.add(grp.id);
-          }
+          if (collapsedSubfamilyGroups.has(grp.id)) collapsedSubfamilyGroups.delete(grp.id);
+          else collapsedSubfamilyGroups.add(grp.id);
           renderSubfamilyNav();
         });
         header.appendChild(toggleBtn);
-
         groupBox.appendChild(header);
 
-        if (grp.id === "materna") {
-          const note = document.createElement("p");
-          note.className = "text-[11px] text-[#5C4936] italic";
-          note.textContent = "Incluye enlaces mixtos/troncales como Villegas Cornejo junto a Piña Fagundez, Fagundez Díaz, Piña Blanco y descendencia Fagundez.";
-          groupBox.appendChild(note);
-        } else if (grp.id === "paterna") {
-          const note = document.createElement("p");
-          note.className = "text-[11px] text-[#5C4936] italic";
-          note.textContent = "Incluye el enlace troncal Cornejo Piña junto a Cornejo Rojas, Cornejo Mieres, Aguirre Rojas, Avendaño Aguirre, Cornejo Pérez, Cornejo Camejo, Gómes Cornejo, Jardim Cornejo y Medina Cornejo.";
-          groupBox.appendChild(note);
-        }
+        const note = document.createElement("p");
+        note.className = "text-[11px] text-[#5C4936] italic";
+        note.textContent = grp.note;
+        groupBox.appendChild(note);
 
         if (!isCollapsed) {
           const chipsWrap = document.createElement("div");
@@ -755,6 +931,24 @@
       });
     }
 
+    function findUnionsForSubfamily(sf) {
+      const matched = new Map();
+
+      (sf.exactPairs || []).forEach(([a, b]) => {
+        const key = pairKey(a, b);
+        const found = UNIONS.find((u) => u.partners.length === 2 && pairKey(u.partners[0], u.partners[1]) === key);
+        if (found) matched.set(found.id, found);
+      });
+
+      (sf.partnerIds || []).forEach((pid) => {
+        UNIONS.forEach((u) => {
+          if (u.partners.includes(pid)) matched.set(u.id, u);
+        });
+      });
+
+      return Array.from(matched.values());
+    }
+
     function renderStage() {
       const stage = document.getElementById("treeStage");
       stage.innerHTML = "";
@@ -762,40 +956,41 @@
       void stage.offsetWidth;
       stage.classList.add("fade-in-sheet");
 
+      if (Object.keys(PEOPLE).length === 0) return;
+
       if (activeView === "inicio") {
-        // Pantalla inicial centrada en Alexander José Cornejo Piña (P001)
         const titleBlock = document.createElement("div");
-        titleBlock.className = "border-b border-[#8C6B32]/35 pb-3 mb-5 flex flex-wrap items-end justify-between gap-2";
+        titleBlock.className = "border-b border-[#8C6B32]/35 pb-3 mb-5";
         titleBlock.innerHTML =
-          '<div>' +
-            '<p class="text-[11px] uppercase tracking-[0.24em] text-[#8C6B32] font-bold">Vista Inicial · Rama Troncal</p>' +
-            '<h2 class="text-2xl sm:text-3xl font-bold text-[#2C2219]">Alexander José Cornejo Piña (P001)</h2>' +
-            '<p class="text-sm text-[#5C4936] italic">Padres, hermana, pareja e hijas como punto de partida del linaje</p>' +
-          '</div>';
+          '<p class="text-[11px] uppercase tracking-[0.24em] text-[#8C6B32] font-bold">Vista Inicial · Rama Troncal</p>' +
+          '<h2 class="text-2xl sm:text-3xl font-bold text-[#2C2219]">Alexander José Cornejo Piña (P001)</h2>' +
+          '<p class="text-sm text-[#5C4936] italic">Padres, hermana, pareja e hijas como punto de partida del linaje</p>';
         stage.appendChild(titleBlock);
 
-        // 1. Padres de Alexander
-        const padresBlock = createUnionBlock("u-troncal-padres");
-        if (padresBlock) stage.appendChild(padresBlock);
+        const padresUnion = UNIONS.find((u) => u.partners.includes("P002") && u.partners.includes("P003"));
+        const alexUnion = UNIONS.find((u) => u.partners.includes("P001") && u.partners.includes("P005"));
+        const zoiretUnion = UNIONS.find((u) => u.partners.includes("P004"));
 
-        // 2. Alexander + Ivonne e hijas (María Alexandra e Hivonys Alejandra)
-        const alexBranch = document.createElement("div");
-        alexBranch.className = "branch-children mt-4 space-y-4";
+        if (padresUnion) stage.appendChild(createUnionBlock(padresUnion));
 
-        const alexItem = document.createElement("div");
-        alexItem.className = "branch-item";
-        const alexBlock = createUnionBlock("u-alexander");
-        if (alexBlock) alexItem.appendChild(alexBlock);
-        alexBranch.appendChild(alexItem);
+        const subBranch = document.createElement("div");
+        subBranch.className = "branch-children mt-4 space-y-4";
 
-        // 3. Zoiret + Daniel y sobrinos
-        const zoiretItem = document.createElement("div");
-        zoiretItem.className = "branch-item";
-        const zoiretBlock = createUnionBlock("u-zoiret");
-        if (zoiretBlock) zoiretItem.appendChild(zoiretBlock);
-        alexBranch.appendChild(zoiretItem);
+        if (alexUnion) {
+          const item = document.createElement("div");
+          item.className = "branch-item";
+          item.appendChild(createUnionBlock(alexUnion));
+          subBranch.appendChild(item);
+        }
 
-        stage.appendChild(alexBranch);
+        if (zoiretUnion) {
+          const item = document.createElement("div");
+          item.className = "branch-item";
+          item.appendChild(createUnionBlock(zoiretUnion));
+          subBranch.appendChild(item);
+        }
+
+        stage.appendChild(subBranch);
         return;
       }
 
@@ -803,44 +998,53 @@
       if (!sf) return;
 
       const titleBlock = document.createElement("div");
-      titleBlock.className = "border-b border-[#8C6B32]/35 pb-3 mb-5 flex flex-wrap items-end justify-between gap-2";
+      titleBlock.className = "border-b border-[#8C6B32]/35 pb-3 mb-5";
       titleBlock.innerHTML =
-        '<div>' +
-          '<p class="text-[11px] uppercase tracking-[0.24em] text-[#8C6B32] font-bold">Subfamilia Seleccionada</p>' +
-          '<h2 class="text-2xl sm:text-3xl font-bold text-[#2C2219]">' + escapeHtml(sf.title) + '</h2>' +
-          '<p class="text-sm text-[#5C4936] italic">' + escapeHtml(sf.subtitle) + '</p>' +
-        '</div>';
+        '<p class="text-[11px] uppercase tracking-[0.24em] text-[#8C6B32] font-bold">Subfamilia Seleccionada</p>' +
+        '<h2 class="text-2xl sm:text-3xl font-bold text-[#2C2219]">' + escapeHtml(sf.title) + '</h2>' +
+        '<p class="text-sm text-[#5C4936] italic">' + escapeHtml(sf.subtitle) + '</p>';
       stage.appendChild(titleBlock);
 
       const listWrap = document.createElement("div");
       listWrap.className = "space-y-4";
 
-      sf.unions.forEach((uid) => {
-        const block = createUnionBlock(uid);
+      const unions = findUnionsForSubfamily(sf);
+      unions.forEach((u) => {
+        const block = createUnionBlock(u);
         if (block) listWrap.appendChild(block);
       });
 
-      if (sf.singles && sf.singles.length > 0) {
-        const singleBox = document.createElement("div");
-        singleBox.className = "union-box p-3.5 sm:p-4 space-y-2.5";
-        const singleTitle = document.createElement("div");
-        singleTitle.className = "text-xs font-bold uppercase tracking-wider text-[#6B5335]";
-        singleTitle.textContent = "Otros integrantes de esta rama";
-        singleBox.appendChild(singleTitle);
+      if (sf.singleIds && sf.singleIds.length > 0) {
+        const validSingles = sf.singleIds.filter((pid) => PEOPLE[pid]);
+        if (validSingles.length > 0) {
+          const singleBox = document.createElement("div");
+          singleBox.className = "union-box p-3.5 sm:p-4 space-y-2.5";
+          const singleTitle = document.createElement("div");
+          singleTitle.className = "text-xs font-bold uppercase tracking-wider text-[#6B5335]";
+          singleTitle.textContent = "Otros integrantes de esta rama";
+          singleBox.appendChild(singleTitle);
 
-        const row = document.createElement("div");
-        row.className = "flex flex-wrap gap-2.5";
-        sf.singles.forEach((pid) => {
-          const card = createPersonCard(pid);
-          if (card) row.appendChild(card);
-        });
-        singleBox.appendChild(row);
-        listWrap.appendChild(singleBox);
+          const row = document.createElement("div");
+          row.className = "flex flex-wrap gap-2.5";
+          validSingles.forEach((pid) => {
+            const card = createPersonCard(pid);
+            if (card) row.appendChild(card);
+          });
+          singleBox.appendChild(row);
+          listWrap.appendChild(singleBox);
+        }
+      }
+
+      if (listWrap.children.length === 0) {
+        listWrap.innerHTML = '<p class="text-sm text-[#5C4936] italic">No se encontraron uniones registradas para esta subfamilia en el CSV actual.</p>';
       }
 
       stage.appendChild(listWrap);
     }
 
+    /* ------------------------------------------------------------------
+     * FICHA MODAL NAVEGABLE (4 NIVELES DE ASCENDENCIA Y DESCENDENCIA)
+     * ------------------------------------------------------------------ */
     function openPersonModal(personId) {
       const p = PEOPLE[personId];
       if (!p) return;
@@ -849,7 +1053,7 @@
       avatarHost.innerHTML = "";
       avatarHost.appendChild(createAvatarNode(p, "medallion-lg"));
 
-      document.getElementById("modalIdBadge").textContent = p.id + " · " + p.gen;
+      document.getElementById("modalIdBadge").textContent = p.id + (p.gen ? " · " + p.gen : "");
       document.getElementById("modalName").textContent = p.name;
       document.getElementById("modalSubtitle").textContent = p.branch || "Familia Cornejo Piña";
       document.getElementById("modalBranch").textContent = p.branch || "No especificada";
@@ -857,7 +1061,7 @@
       document.getElementById("modalBirthPlace").textContent = p.birthPlace || "No registrado";
       document.getElementById("modalNotes").textContent = p.notes || "Sin notas adicionales.";
 
-      // Ascendencia directa: Padres, Abuelos, Bisabuelos y Tatarabuelos
+      // Ascendencia: Padres, Abuelos, Bisabuelos, Tatarabuelos
       const ancestryBox = document.getElementById("modalAncestry");
       ancestryBox.innerHTML = "";
       const ancestorLevels = [
@@ -888,8 +1092,7 @@
         if (nextLevel.length === 0) break;
       }
 
-      const hasAnyAncestor = ancestorLevels.some((l) => l.ids.length > 0);
-      if (!hasAnyAncestor) {
+      if (!ancestorLevels.some((l) => l.ids.length > 0)) {
         ancestryBox.innerHTML = '<span class="text-xs text-[#5C4936] italic">Raíz ancestral en el registro actual.</span>';
       } else {
         ancestorLevels.forEach((lvl) => {
@@ -908,9 +1111,7 @@
             btn.type = "button";
             btn.className = "btn-vintage px-2.5 py-1.5 text-xs font-semibold";
             btn.textContent = PEOPLE[aid].name + " (" + aid + ")";
-            btn.addEventListener("click", function () {
-              openPersonModal(aid);
-            });
+            btn.addEventListener("click", function () { openPersonModal(aid); });
             btns.appendChild(btn);
           });
           row.appendChild(btns);
@@ -918,7 +1119,7 @@
         });
       }
 
-      // Uniones y descendencia agrupada por unión
+      // Uniones y descendencia agrupada por cada pareja
       const unionsBox = document.getElementById("modalUnionsAndChildren");
       unionsBox.innerHTML = "";
       const myUnions = UNIONS.filter((u) => u.partners.includes(personId));
@@ -930,7 +1131,6 @@
           const block = document.createElement("div");
           block.className = "border border-[#8C6B32]/40 rounded-lg p-3 bg-[#F7F0DF] space-y-2";
 
-          const otherPartners = u.partners.filter((pid) => pid !== personId && PEOPLE[pid]);
           const title = document.createElement("div");
           title.className = "flex flex-wrap items-center gap-2";
 
@@ -939,17 +1139,14 @@
           badge.textContent = u.label;
           title.appendChild(badge);
 
-          otherPartners.forEach((opid) => {
+          u.partners.filter((pid) => pid !== personId && PEOPLE[pid]).forEach((opid) => {
             const pBtn = document.createElement("button");
             pBtn.type = "button";
-            pBtn.className = "text-xs font-bold text-[#6E2C26] underline";
+            pBtn.className = "text-xs font-bold text-[#6E2C26] underline cursor-pointer";
             pBtn.textContent = PEOPLE[opid].name + " (" + opid + ")";
-            pBtn.addEventListener("click", function () {
-              openPersonModal(opid);
-            });
+            pBtn.addEventListener("click", function () { openPersonModal(opid); });
             title.appendChild(pBtn);
           });
-
           block.appendChild(title);
 
           const chRow = document.createElement("div");
@@ -963,9 +1160,7 @@
               cBtn.type = "button";
               cBtn.className = "btn-vintage px-2.5 py-1 text-xs font-semibold";
               cBtn.textContent = PEOPLE[cid].name + " (" + cid + ")";
-              cBtn.addEventListener("click", function () {
-                openPersonModal(cid);
-              });
+              cBtn.addEventListener("click", function () { openPersonModal(cid); });
               chRow.appendChild(cBtn);
             });
           }
@@ -974,7 +1169,7 @@
         });
       }
 
-      // Descendencia extendida: Hijos, Nietos, Bisnietos y Tataranietos
+      // Descendencia extendida: Hijos, Nietos, Bisnietos, Tataranietos
       const extDescBox = document.getElementById("modalExtendedDescendants");
       extDescBox.innerHTML = "";
       const descLevels = [
@@ -1011,8 +1206,7 @@
         if (nextLevel.length === 0) break;
       }
 
-      const hasAnyDesc = descLevels.some((l) => l.ids.length > 0);
-      if (!hasAnyDesc) {
+      if (!descLevels.some((l) => l.ids.length > 0)) {
         extDescBox.innerHTML = '<span class="text-xs text-[#5C4936] italic">Sin descendencia registrada en el árbol.</span>';
       } else {
         descLevels.forEach((lvl) => {
@@ -1031,9 +1225,7 @@
             btn.type = "button";
             btn.className = "btn-vintage px-2.5 py-1.5 text-xs font-semibold";
             btn.textContent = PEOPLE[did].name + " (" + did + ")";
-            btn.addEventListener("click", function () {
-              openPersonModal(did);
-            });
+            btn.addEventListener("click", function () { openPersonModal(did); });
             btns.appendChild(btn);
           });
           row.appendChild(btns);
@@ -1044,10 +1236,11 @@
       document.getElementById("personModal").classList.remove("hidden");
     }
 
-    function initApp() {
-      const loadedCount = Object.keys(PEOPLE).length;
-      document.getElementById("totalPeopleCount").textContent = String(OFFICIAL_TOTAL);
-      document.getElementById("loadedCountNote").textContent = loadedCount + " fichas detalladas cargadas (de " + OFFICIAL_TOTAL + " en el registro)";
+    /* ------------------------------------------------------------------
+     * INICIALIZACIÓN DE EVENTOS
+     * ------------------------------------------------------------------ */
+    function initEvents() {
+      document.getElementById("refreshDataBtn").addEventListener("click", loadLiveData);
 
       document.getElementById("homeViewBtn").addEventListener("click", function () {
         activeView = "inicio";
@@ -1079,18 +1272,19 @@
       const searchResults = document.getElementById("searchResults");
 
       searchInput.addEventListener("input", function () {
-        const q = this.value.trim().toLowerCase();
+        const q = normalizeText(this.value);
         if (!q) {
           searchResults.classList.add("hidden");
           return;
         }
+
         const matches = Object.values(PEOPLE)
           .filter((p) =>
-            p.name.toLowerCase().includes(q) ||
-            p.id.toLowerCase().includes(q) ||
-            (p.branch || "").toLowerCase().includes(q)
+            normalizeText(p.name).includes(q) ||
+            normalizeText(p.id).includes(q) ||
+            normalizeText(p.branch).includes(q)
           )
-          .slice(0, 12);
+          .slice(0, 14);
 
         searchResults.innerHTML = "";
         if (matches.length === 0) {
@@ -1099,7 +1293,7 @@
           matches.forEach((p) => {
             const btn = document.createElement("button");
             btn.type = "button";
-            btn.className = "w-full text-left px-3.5 py-2.5 hover:bg-[#EDE3CC] border-b border-[#8C6B32]/20 flex items-center justify-between gap-2 text-sm";
+            btn.className = "w-full text-left px-3.5 py-2.5 hover:bg-[#EDE3CC] border-b border-[#8C6B32]/20 flex items-center justify-between gap-2 text-sm cursor-pointer";
             btn.innerHTML =
               '<span class="font-bold text-[#2C2219]">' + escapeHtml(p.name) + '</span>' +
               '<span class="text-xs text-[#8C6B32] shrink-0">' + p.id + '</span>';
@@ -1119,12 +1313,10 @@
           searchResults.classList.add("hidden");
         }
       });
-
-      renderSubfamilyNav();
-      renderStage();
     }
 
-    initApp();
+    initEvents();
+    loadLiveData();
   </script>
 </body>
 </html>
