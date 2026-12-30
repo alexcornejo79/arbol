@@ -3,1197 +3,1382 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Árbol Genealógico: Familia Cornejo Piña</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <title>Árbol Genealógico — Familia Cornejo Piña</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
-      --parchment-light: #F7EFE0;
-      --parchment-mid: #EFE2C6;
-      --parchment-deep: #E2CFA8;
-      --ink: #2C2117;
-      --ink-muted: #5C4630;
-      --gold-dark: #8B6914;
-      --gold-mid: #C9A96E;
-      --gold-bright: #E2C78D;
-      --oak-trunk: #6E4F34;
-      --oak-leaf: #5A6B47;
+      --bg-outer: #2A2218;
+      --parchment-light: #F5EFE0;
+      --parchment-mid: #EDE3CC;
+      --parchment-dark: #DFCEAE;
+      --ink: #2C2219;
+      --ink-muted: #5C4936;
+      --gold: #8C6B32;
+      --gold-light: #B89352;
+      --olive: #4A5238;
+      --sepia: #6B5335;
       --burgundy: #6E2C26;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
-      min-height: 100vh;
+      font-family: Georgia, 'Palatino Linotype', 'Book Antiqua', 'Times New Roman', serif;
       color: var(--ink);
-      font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
       background:
-        radial-gradient(circle at 20% 10%, rgba(201, 169, 110, 0.22), transparent 45%),
-        radial-gradient(circle at 82% 88%, rgba(90, 107, 71, 0.2), transparent 45%),
-        linear-gradient(160deg, #2D2318 0%, #1B150E 100%);
+        radial-gradient(circle at 18% 12%, rgba(184, 147, 82, 0.16), transparent 42%),
+        radial-gradient(circle at 84% 86%, rgba(74, 82, 56, 0.18), transparent 44%),
+        linear-gradient(155deg, #2E251B 0%, #1C1610 100%);
+      min-height: 100vh;
       overflow-x: hidden;
     }
 
-    .font-display {
-      font-family: 'Cinzel', Georgia, 'Times New Roman', serif;
-    }
-
-    /* Pergamino envejecido con grano sutil */
-    .parchment-sheet {
+    /* Superficie de pergamino con doble marco dorado */
+    .atlas-sheet {
       position: relative;
       background:
-        radial-gradient(ellipse at top, rgba(255, 250, 238, 0.92), var(--parchment-light) 52%, var(--parchment-mid) 100%);
-      border: 2px solid var(--gold-dark);
+        radial-gradient(ellipse at top left, rgba(255, 251, 240, 0.94), var(--parchment-light) 48%, var(--parchment-mid) 100%);
+      border: 2px solid var(--gold);
+      border-radius: 16px;
       box-shadow:
-        0 22px 54px rgba(0, 0, 0, 0.48),
-        inset 0 0 0 5px rgba(247, 239, 224, 0.78),
-        inset 0 0 0 7px rgba(201, 169, 110, 0.65),
-        inset 0 0 48px rgba(139, 105, 20, 0.14);
+        0 18px 46px rgba(0, 0, 0, 0.45),
+        inset 0 0 0 4px rgba(245, 239, 224, 0.72),
+        inset 0 0 0 5px rgba(140, 107, 50, 0.45),
+        inset 0 0 36px rgba(107, 83, 53, 0.14);
     }
 
-    .parchment-sheet::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0.08;
-      background-image:
-        radial-gradient(rgba(44, 33, 23, 0.45) 0.6px, transparent 0.6px),
-        radial-gradient(rgba(139, 105, 20, 0.35) 0.5px, transparent 0.5px);
-      background-size: 18px 18px, 29px 29px;
-      background-position: 0 0, 11px 7px;
-      border-radius: inherit;
-    }
-
-    /* Cartela ornamental tipo placa dorada */
-    .cartouche {
-      position: relative;
-      background: linear-gradient(180deg, #FCF7EA 0%, #FBF4E4 58%, #EFE2C6 100%);
-      border: 1.75px solid var(--gold-dark);
-      border-radius: 14px 4px 14px 4px;
-      box-shadow:
-        0 6px 16px rgba(44, 33, 23, 0.16),
-        inset 0 0 0 2px rgba(201, 169, 110, 0.55);
-      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-    }
-
-    .cartouche:hover {
-      transform: translateY(-2px);
-      border-color: #6B4E0C;
-      box-shadow:
-        0 10px 22px rgba(44, 33, 23, 0.24),
-        inset 0 0 0 2px rgba(201, 169, 110, 0.9);
-    }
-
-    .cartouche-featured {
-      background: linear-gradient(180deg, #FFFDF6 0%, #F7E8C6 100%);
-      border: 2.25px solid #7C5A10;
-      box-shadow:
-        0 10px 24px rgba(139, 105, 20, 0.28),
-        inset 0 0 0 2.5px rgba(226, 199, 141, 0.9);
-    }
-
-    .cartouche::before,
-    .cartouche::after {
-      content: "✦";
-      position: absolute;
-      font-size: 10px;
-      color: var(--gold-dark);
-      line-height: 1;
-      pointer-events: none;
-    }
-    .cartouche::before { top: 4px; left: 6px; }
-    .cartouche::after { bottom: 4px; right: 6px; }
-
-    /* Medallón de retrato */
-    .portrait-ring {
-      width: 56px;
-      height: 56px;
+    /* Medallón para retratos */
+    .medallion {
+      width: 60px;
+      height: 60px;
       border-radius: 9999px;
-      border: 2px solid var(--gold-dark);
-      box-shadow: inset 0 0 0 2px #FCF7EA, 0 3px 8px rgba(44, 33, 23, 0.22);
-      background: linear-gradient(145deg, #F5EBD6, #D4B77E);
-      overflow: hidden;
-      flex-shrink: 0;
+      border: 2.5px solid var(--gold);
+      box-shadow:
+        inset 0 0 0 2px #FAF5E8,
+        0 4px 10px rgba(44, 34, 25, 0.2);
+      background: linear-gradient(145deg, #EFE4CA, #D5BC8E);
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
     }
 
-    .portrait-ring-lg {
-      width: 84px;
-      height: 84px;
+    .medallion-lg {
+      width: 82px;
+      height: 82px;
     }
 
-    .portrait-ring img {
+    .medallion img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
 
-    /* Conectores de unión y descendencia dual */
-    .union-cluster {
-      position: relative;
-      background: rgba(251, 244, 228, 0.86);
-      border: 1.5px solid rgba(139, 105, 20, 0.55);
-      border-radius: 16px;
-      backdrop-filter: blur(1px);
+    /* Tarjeta de persona */
+    .person-card {
+      background: linear-gradient(180deg, #FCF8EE 0%, #F1E6CE 100%);
+      border: 1.5px solid rgba(140, 107, 50, 0.65);
+      border-radius: 14px;
+      box-shadow: 0 3px 8px rgba(44, 34, 25, 0.1);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     }
 
-    .union-bridge-row {
+    .person-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+      box-shadow: 0 8px 18px rgba(44, 34, 25, 0.16);
+    }
+
+    .person-card-featured {
+      background: linear-gradient(180deg, #FFFBF0 0%, #EBDCB8 100%);
+      border: 2px solid var(--gold);
+      box-shadow: 0 6px 16px rgba(140, 107, 50, 0.22);
+    }
+
+    /* Conectores tipo rama genealógica */
+    .branch-children {
+      position: relative;
+      margin-left: 1.15rem;
+      padding-left: 1.15rem;
+      border-left: 2px solid var(--olive);
+    }
+
+    .branch-item {
+      position: relative;
+    }
+
+    .branch-item::before {
+      content: "";
+      position: absolute;
+      left: -1.15rem;
+      top: 1.85rem;
+      width: 1.15rem;
+      height: 2px;
+      background: var(--olive);
+    }
+
+    .union-box {
+      background: rgba(255, 250, 238, 0.66);
+      border: 1.5px dashed rgba(107, 83, 53, 0.55);
+      border-radius: 14px;
+    }
+
+    .union-divider {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      background: var(--parchment-mid);
+      border: 1.5px solid var(--sepia);
+      color: var(--sepia);
+      font-weight: bold;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Puente horizontal entre parejas y bajada central hacia descendencia */
+    .union-bridge {
       position: relative;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: center;
-      gap: 0.65rem;
+      gap: 0.625rem;
     }
 
-    .union-bridge-row.has-pair::before {
+    .union-bridge-paired::before {
       content: "";
       position: absolute;
-      left: 14%;
-      right: 14%;
+      left: 1.5rem;
+      right: 1.5rem;
       top: 50%;
-      height: 2.5px;
-      background: linear-gradient(90deg, rgba(139,105,20,0.35), #C9A96E 25%, #8B6914 50%, #C9A96E 75%, rgba(139,105,20,0.35));
+      height: 2px;
+      background: rgba(140, 107, 50, 0.65);
       transform: translateY(-50%);
-      z-index: 0;
+      z-index: 1;
       pointer-events: none;
     }
 
-    .union-bridge-row > * {
+    .union-bridge > * {
       position: relative;
-      z-index: 1;
+      z-index: 2;
     }
 
-    .descent-trunk {
+    .union-descent-stem {
       position: relative;
-      padding-top: 1.5rem;
+      margin-left: 0;
+      padding-left: 0;
+      border-left: none;
+      padding-top: 1.25rem;
     }
 
-    .descent-trunk::before {
+    .union-descent-stem::before {
       content: "";
       position: absolute;
       left: 50%;
       top: 0;
-      width: 3px;
-      height: 1.5rem;
+      width: 2px;
+      height: 1.25rem;
+      background: var(--olive);
       transform: translateX(-50%);
-      background: linear-gradient(180deg, #8B6914, #5A6B47);
-      border-radius: 999px;
     }
 
-    .descent-rail {
+    .union-children-rail {
       position: relative;
-      margin-left: 1rem;
-      padding-left: 1.25rem;
-      border-left: 2.5px solid #8B6914;
+      margin-left: 1.15rem;
+      padding-left: 1.15rem;
+      border-left: 2px solid var(--olive);
     }
 
-    .descent-node {
-      position: relative;
-    }
-
-    .descent-node::before {
-      content: "";
-      position: absolute;
-      left: -1.25rem;
-      top: 2rem;
-      width: 1.25rem;
-      height: 2.5px;
-      background: #C9A96E;
-    }
-
-    .btn-scroll {
-      background: linear-gradient(180deg, #FCF7EA 0%, #E7D4AE 100%);
-      border: 1.25px solid var(--gold-dark);
+    /* Botones vintage */
+    .btn-vintage {
+      background: linear-gradient(180deg, #FBF6E8 0%, #E7D6B5 100%);
+      border: 1px solid var(--gold);
       color: var(--ink);
       border-radius: 10px;
+      transition: all 0.16s ease;
       cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .btn-scroll:hover {
-      background: linear-gradient(180deg, #FFFDF7 0%, #D9C08E 100%);
     }
 
-    .btn-oak {
-      background: linear-gradient(180deg, #A47E35 0%, #755418 100%);
-      border: 1.25px solid #52390D;
+    .btn-vintage:hover {
+      background: linear-gradient(180deg, #FFFDF7 0%, #DDC596 100%);
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #A9823E 0%, #7C5C25 100%);
+      border: 1px solid #593F14;
       color: #FDF8EC;
       border-radius: 10px;
+      transition: all 0.16s ease;
       cursor: pointer;
-      transition: filter 0.15s ease;
-    }
-    .btn-oak:hover { filter: brightness(1.07); }
-
-    .chip-branch {
-      background: rgba(252, 247, 234, 0.92);
-      border: 1px solid rgba(139, 105, 20, 0.6);
-      color: var(--ink);
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .chip-branch:hover,
-    .chip-branch.active {
-      background: linear-gradient(180deg, #A47E35 0%, #755418 100%);
-      color: #FDF8EC;
-      border-color: #52390D;
     }
 
-    .badge-active {
-      background: rgba(90, 107, 71, 0.16);
-      color: #364527;
-      border: 1px solid rgba(90, 107, 71, 0.42);
+    .btn-gold:hover {
+      filter: brightness(1.06);
     }
-    .badge-past {
+
+    .badge-union-1 {
       background: rgba(110, 44, 38, 0.12);
       color: #6E2C26;
-      border: 1px dashed rgba(110, 44, 38, 0.5);
+      border: 1px solid rgba(110, 44, 38, 0.35);
+    }
+
+    .badge-union-2 {
+      background: rgba(74, 82, 56, 0.14);
+      color: #39402B;
+      border: 1px solid rgba(74, 82, 56, 0.38);
+    }
+
+    .subfamily-chip {
+      background: rgba(252, 248, 238, 0.9);
+      border: 1px solid rgba(140, 107, 50, 0.55);
+      color: var(--ink);
+      border-radius: 9999px;
+      transition: all 0.16s ease;
+      cursor: pointer;
+    }
+
+    .subfamily-chip:hover,
+    .subfamily-chip.active {
+      background: linear-gradient(180deg, #A9823E 0%, #7C5C25 100%);
+      color: #FDF8EC;
+      border-color: #593F14;
+    }
+
+    @keyframes fadeInSheet {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in-sheet {
+      animation: fadeInSheet 0.25s ease both;
     }
   </style>
 </head>
-<body class="p-2.5 sm:p-5 md:p-7">
+<body class="p-3 sm:p-5 md:p-7">
   <div class="max-w-7xl mx-auto space-y-5">
 
-    <!-- MARCO ORNAMENTAL SUPERIOR CON LISTÓN -->
-    <header class="parchment-sheet rounded-2xl p-4 sm:p-6 md:p-8 overflow-hidden">
-      <!-- Borde superior de hojas de roble y bellotas -->
-      <svg class="w-full h-7 text-[#8B6914] mb-2" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M20 20 Q300 4 600 20 T1180 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="10 6" />
-        <circle cx="600" cy="20" r="6" fill="#C9A96E" stroke="currentColor" stroke-width="1.5" />
-      </svg>
-
-      <!-- Listón / Banner central -->
-      <div class="flex flex-col items-center text-center">
-        <div class="relative inline-flex items-center justify-center px-6 sm:px-12 py-3 rounded-xl border-2 border-[#8B6914] bg-gradient-to-b from-[#FFFDF6] via-[#F4E6C4] to-[#DFC896] shadow-md">
-          <h1 class="font-display text-xl sm:text-3xl md:text-4xl font-bold tracking-wide text-[#2C2117]">
-            Árbol Genealógico: Familia Cornejo Piña
-          </h1>
-        </div>
-        <p class="text-sm sm:text-base italic text-[#5C4630] mt-2">
-          Edición botánica de consulta · Solo lectura · Sincronizada con Google Sheets
-        </p>
-      </div>
-
-      <!-- Barra de estado, búsqueda y controles -->
-      <div class="mt-5 pt-4 border-t border-[#8B6914]/35 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <div class="rounded-xl border-2 border-[#8B6914] bg-[#FCF7EA] px-3.5 py-2 text-center min-w-[115px]">
-            <div id="totalCount" class="font-display text-2xl font-bold text-[#6E2C26] leading-none">--</div>
-            <div class="text-[11px] uppercase tracking-wider text-[#5C4630] font-semibold mt-0.5">Personas</div>
+    <!-- ENCABEZADO DEL ATLAS -->
+    <header class="atlas-sheet p-5 sm:p-7">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-[#8C6B32]/35 pb-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <!-- Emblema botánico clásico SVG -->
+          <svg class="w-12 h-12 text-[#8C6B32] shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <circle cx="32" cy="32" r="28" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 3" />
+            <path d="M32 10C25 19 25 28 32 34C39 28 39 19 32 10Z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.5" />
+            <path d="M15 37C23 35 29 39 32 47C23 47 17 43 15 37Z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.5" />
+            <path d="M49 37C41 35 35 39 32 47C41 47 47 43 49 37Z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.5" />
+            <path d="M32 34V55" stroke="#4A5238" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.26em] text-[#8C6B32] font-bold">Atlas Genealógico Familiar · Solo Lectura</p>
+            <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-[#2C2219] leading-tight">
+              Familia Cornejo Piña
+            </h1>
+            <p class="text-sm text-[#5C4936] italic mt-0.5">
+              Registro histórico en vivo conectado a Google Sheets
+            </p>
           </div>
-          <div class="rounded-xl border border-[#8B6914]/55 bg-[#F3E7CB] px-3.5 py-2 text-xs text-[#5C4630] space-y-1">
-            <div id="syncStatus" class="font-semibold text-[#4A5A3A]">Conectando con Google Sheets...</div>
-            <button id="refreshBtn" type="button" class="btn-scroll px-2.5 py-1 text-[11px] font-bold">
+        </div>
+
+        <!-- Contador total y estado de sincronización -->
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="rounded-xl border-2 border-[#8C6B32] bg-[#FCF8EE] px-4 py-2.5 text-center shadow-sm min-w-[125px]">
+            <div id="totalPeopleCount" class="text-2xl sm:text-3xl font-bold text-[#6E2C26] leading-none">--</div>
+            <div class="text-[11px] uppercase tracking-wider text-[#5C4936] font-semibold mt-1">Personas registradas</div>
+          </div>
+          <div class="rounded-xl border border-[#8C6B32]/60 bg-[#F4EAD2] px-3.5 py-2 text-xs text-[#5C4936] leading-snug space-y-1">
+            <div id="syncStatus" class="font-semibold text-[#4A5238]">Conectando con Google Sheets...</div>
+            <button id="refreshDataBtn" type="button" class="btn-vintage px-2.5 py-1 text-[11px] font-bold">
               ↻ Actualizar datos
             </button>
           </div>
         </div>
+      </div>
 
+      <!-- Buscador y acciones globales -->
+      <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="relative flex-1 max-w-md">
           <input
             id="searchInput"
             type="text"
-            placeholder="Buscar familiar por nombre o rama..."
-            class="w-full rounded-xl bg-[#FCF7EA] border border-[#8B6914]/70 px-3.5 py-2.5 text-sm text-[#2C2117] focus:outline-none focus:ring-2 focus:ring-[#8B6914]"
+            placeholder="Buscar familiar por nombre o apellido (ej. Fagundez)..."
+            class="w-full rounded-xl bg-[#FCF8EE] border border-[#8C6B32]/65 px-3.5 py-2.5 text-sm text-[#2C2219] focus:outline-none focus:ring-2 focus:ring-[#8C6B32]"
           />
-          <div id="searchResults" class="hidden absolute left-0 right-0 mt-1.5 bg-[#FCF7EA] border-2 border-[#8B6914] rounded-xl shadow-2xl z-40 max-h-72 overflow-y-auto"></div>
+          <div id="searchResults" class="hidden absolute left-0 right-0 mt-1.5 bg-[#FCF8EE] border-2 border-[#8C6B32] rounded-xl shadow-2xl z-40 max-h-72 overflow-y-auto"></div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <button id="homeBtn" type="button" class="btn-oak px-3.5 py-2 text-xs sm:text-sm font-bold">
+          <button id="homeViewBtn" type="button" class="btn-gold px-3.5 py-2 text-xs sm:text-sm font-bold">
             Inicio: Alexander
           </button>
-          <button id="expandAllBtn" type="button" class="btn-scroll px-3 py-2 text-xs sm:text-sm font-semibold">
+          <button id="expandAllBtn" type="button" class="btn-vintage px-3 py-2 text-xs sm:text-sm font-semibold">
             Expandir todo (+)
           </button>
-          <button id="collapseAllBtn" type="button" class="btn-scroll px-3 py-2 text-xs sm:text-sm font-semibold">
+          <button id="collapseAllBtn" type="button" class="btn-vintage px-3 py-2 text-xs sm:text-sm font-semibold">
             Colapsar todo (−)
           </button>
         </div>
       </div>
 
-      <!-- Enlaces rápidos colapsables agrupados en Rama Paterna y Rama Materna -->
-      <div class="mt-4 pt-3 border-t border-[#8B6914]/30">
-        <div class="flex items-center justify-between gap-2 mb-2">
-          <span class="font-display text-xs uppercase tracking-[0.18em] text-[#6E2C26] font-bold">
-            Subfamilias por Rama
-          </span>
-          <span class="text-xs italic text-[#5C4630]">Incluye enlaces troncales/mixtos · Colapsables</span>
+      <!-- Enlaces rápidos a las subfamilias agrupados en Rama Paterna y Rama Materna -->
+      <div class="mt-5 pt-4 border-t border-[#8C6B32]/30">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <h2 class="text-xs uppercase tracking-[0.2em] text-[#6B5335] font-bold">
+            Enlaces rápidos a las Subfamilias
+          </h2>
+          <span class="text-[11px] text-[#5C4936] italic hidden sm:inline">Colapsa o expande cada rama</span>
         </div>
-        <div id="subfamilyGroupsHost" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        <div id="subfamilyNav" class="space-y-3"></div>
       </div>
     </header>
 
-    <!-- ESCENARIO PRINCIPAL DEL ÁRBOL DE ROBLE -->
-    <main id="treeCanvas" class="parchment-sheet rounded-2xl p-4 sm:p-6 md:p-8 overflow-hidden relative">
-      <!-- Ilustración SVG de fondo: roble botánico, raíces, ramas, follaje y bellotas -->
-      <svg
-        class="pointer-events-none select-none absolute inset-0 w-full h-full opacity-25 z-0"
-        viewBox="0 0 1200 920"
-        preserveAspectRatio="xMidYMid slice"
-        aria-hidden="true"
-      >
-        <!-- Copa de roble (capas salvia, oliva y bosque) -->
-        <g fill="#5A6B47">
-          <circle cx="600" cy="180" r="145" opacity="0.55" />
-          <circle cx="380" cy="245" r="125" opacity="0.5" />
-          <circle cx="820" cy="245" r="125" opacity="0.5" />
-          <circle cx="250" cy="390" r="105" opacity="0.45" />
-          <circle cx="950" cy="390" r="105" opacity="0.45" />
-        </g>
-        <g fill="#8A9A6B" opacity="0.45">
-          <circle cx="500" cy="145" r="95" />
-          <circle cx="715" cy="155" r="95" />
-          <circle cx="330" cy="320" r="80" />
-          <circle cx="870" cy="320" r="80" />
-        </g>
-        <!-- Tronco nudoso y raíces -->
-        <path
-          d="M555 895 Q575 835 568 740 Q560 560 520 430 Q435 340 315 295 L330 272 Q455 315 548 405 Q572 315 595 220 L618 225 Q605 325 628 415 Q720 320 865 275 L880 300 Q750 350 662 455 Q640 585 645 750 Q648 840 678 895 L638 895 Q618 855 604 895 L584 895 Q572 855 555 895 Z"
-          fill="#6E4F34"
-        />
-        <!-- Bellotas decorativas -->
-        <g fill="#8B6914" opacity="0.7">
-          <ellipse cx="320" cy="215" rx="9" ry="13" transform="rotate(-22 320 215)" />
-          <ellipse cx="885" cy="215" rx="9" ry="13" transform="rotate(22 885 215)" />
-          <ellipse cx="600" cy="95" rx="10" ry="14" />
-        </g>
-      </svg>
-
-      <!-- Contenido interactivo sobre el roble -->
-      <div id="treeContent" class="relative z-10 space-y-5">
-        <div class="text-center py-12">
-          <p class="font-display text-lg font-bold text-[#6E2C26]">Cargando linaje...</p>
-          <p class="italic text-[#5C4630]">Consultando Google Sheets en tiempo real.</p>
-        </div>
+    <!-- CONTENEDOR PRINCIPAL DEL ÁRBOL -->
+    <main id="treeStage" class="atlas-sheet p-4 sm:p-6 md:p-8 fade-in-sheet">
+      <div class="text-center py-10 space-y-2">
+        <p class="text-lg font-bold text-[#6E2C26]">Cargando árbol genealógico...</p>
+        <p class="text-sm text-[#5C4936] italic">Consultando pestañas Personas y Relaciones desde Google Sheets.</p>
       </div>
-
-      <!-- Marco inferior ornamental -->
-      <svg class="relative z-10 w-full h-7 text-[#8B6914] mt-6" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M20 20 Q300 36 600 20 T1180 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="10 6" />
-        <circle cx="600" cy="20" r="6" fill="#C9A96E" stroke="currentColor" stroke-width="1.5" />
-      </svg>
     </main>
 
-    <footer class="text-center text-xs text-[#E8D9B8]/85 py-2 space-y-1">
-      <p>Modo <strong>100% solo lectura</strong> · Familia Cornejo Piña</p>
-      <p class="opacity-80">Retratos en <code>fotos/{ID}.JPG</code> con respaldo automático.</p>
+    <!-- PIE DE PÁGINA -->
+    <footer class="text-center text-xs text-[#E5D7B9]/85 py-2 px-3 space-y-1">
+      <p>Archivo de consulta pública en modo <strong>100% solo lectura</strong> · Familia Cornejo Piña</p>
+      <p class="opacity-80">Las fotografías se leen automáticamente desde <code>fotos/{ID}.JPG</code> en el repositorio.</p>
     </footer>
   </div>
 
-  <!-- MODAL DE FICHA (4 NIVELES DE ASCENDENCIA Y DESCENDENCIA) -->
+  <!-- MODAL DE FICHA DE PERSONA (SOLO LECTURA, 4 NIVELES) -->
   <div id="personModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-3 sm:p-5">
-    <div class="parchment-sheet rounded-2xl w-full max-w-2xl p-5 sm:p-6 max-h-[90vh] overflow-y-auto space-y-4">
-      <div class="flex items-start justify-between gap-3 border-b border-[#8B6914]/35 pb-3.5">
+    <div class="atlas-sheet w-full max-w-2xl p-5 sm:p-6 max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-start justify-between gap-3 border-b border-[#8C6B32]/35 pb-3.5">
         <div class="flex items-center gap-3.5 min-w-0">
-          <div id="modalPortrait"></div>
+          <div id="modalAvatarHost"></div>
           <div class="min-w-0">
-            <span id="modalBranchTag" class="inline-block text-[11px] font-bold uppercase tracking-widest text-[#8B6914]"></span>
-            <h2 id="modalName" class="font-display text-xl sm:text-2xl font-bold text-[#2C2117] leading-tight"></h2>
-            <p class="text-xs sm:text-sm italic text-[#5C4630]">Ficha genealógica · Solo lectura</p>
+            <span id="modalIdBadge" class="inline-block text-[11px] font-bold uppercase tracking-widest text-[#8C6B32]"></span>
+            <h3 id="modalName" class="text-xl sm:text-2xl font-bold text-[#2C2219] leading-tight"></h3>
+            <p id="modalSubtitle" class="text-xs sm:text-sm text-[#5C4936] italic mt-0.5"></p>
           </div>
         </div>
-        <button id="closeModalBtn" type="button" class="btn-scroll px-3 py-1.5 text-sm font-bold shrink-0" aria-label="Cerrar ficha">✕</button>
+        <button id="closeModalBtn" type="button" class="btn-vintage px-3 py-1.5 text-sm font-bold shrink-0" aria-label="Cerrar ficha">✕</button>
       </div>
 
-      <div class="cartouche p-3.5 text-sm space-y-1">
+      <!-- Datos biográficos -->
+      <div class="bg-[#FCF8EE] border border-[#8C6B32]/40 rounded-xl p-3.5 text-sm space-y-1.5">
         <div><strong>Rama familiar:</strong> <span id="modalBranch"></span></div>
-        <div><strong>Nacimiento:</strong> <span id="modalBirth"></span></div>
+        <div><strong>Fecha de nacimiento:</strong> <span id="modalBirthDate"></span></div>
+        <div><strong>Lugar de nacimiento:</strong> <span id="modalBirthPlace"></span></div>
         <div><strong>Notas:</strong> <span id="modalNotes"></span></div>
       </div>
 
-      <div class="cartouche p-3.5 space-y-2">
-        <h3 class="font-display text-xs font-bold uppercase tracking-wider text-[#6E2C26]">
-          Ascendencia (Padres, Abuelos, Bisabuelos y Tatarabuelos)
-        </h3>
+      <!-- Ascendencia (4 niveles) -->
+      <div class="bg-[#FCF8EE] border border-[#8C6B32]/40 rounded-xl p-3.5 space-y-2">
+        <h4 class="text-sm font-bold text-[#6E2C26] uppercase tracking-wider">Ascendencia (Padres, Abuelos, Bisabuelos y Tatarabuelos)</h4>
         <div id="modalAncestry" class="space-y-2"></div>
       </div>
 
-      <div class="cartouche p-3.5 space-y-2.5">
-        <h3 class="font-display text-xs font-bold uppercase tracking-wider text-[#4A5A3A]">
-          Uniones y Descendencia por Pareja
-        </h3>
-        <div id="modalUnions" class="space-y-2.5"></div>
+      <!-- Parejas / Uniones e hijos separados por unión -->
+      <div class="bg-[#FCF8EE] border border-[#8C6B32]/40 rounded-xl p-3.5 space-y-3">
+        <h4 class="text-sm font-bold text-[#4A5238] uppercase tracking-wider">Uniones y Descendencia por Pareja</h4>
+        <div id="modalUnionsAndChildren" class="space-y-3"></div>
       </div>
 
-      <div class="cartouche p-3.5 space-y-2">
-        <h3 class="font-display text-xs font-bold uppercase tracking-wider text-[#4A5A3A]">
-          Descendencia Extendida (Hijos, Nietos, Bisnietos y Tataranietos)
-        </h3>
-        <div id="modalDescendants" class="space-y-2"></div>
+      <!-- Descendencia extendida (4 niveles) -->
+      <div class="bg-[#FCF8EE] border border-[#8C6B32]/40 rounded-xl p-3.5 space-y-2">
+        <h4 class="text-sm font-bold text-[#4A5238] uppercase tracking-wider">Descendencia Extendida (Hijos, Nietos, Bisnietos y Tataranietos)</h4>
+        <div id="modalExtendedDescendants" class="space-y-2"></div>
       </div>
     </div>
   </div>
 
   <script>
-    const CSV_URLS = {
+    /**
+     * CONFIGURACIÓN DE ENLACES EN VIVO (GOOGLE SHEETS CSV)
+     */
+    const CSV_SOURCES = {
       personas: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRMwu5QX1wy5rjjkQnaiaLNdndO3jHUvGq4s4kYkcY9lLn77pNkJ8dJTQTeKH34Z-1Gfy6dritmLF3D/pub?gid=0&single=true&output=csv",
       relaciones: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRMwu5QX1wy5rjjkQnaiaLNdndO3jHUvGq4s4kYkcY9lLn77pNkJ8dJTQTeKH34Z-1Gfy6dritmLF3D/pub?gid=1&single=true&output=csv"
     };
 
     const PHOTO_EXTS = ["JPG", "jpg", "jpeg", "png", "webp"];
 
-    // Respaldo compacto (P001..P082) usado únicamente si falla la descarga CSV en vivo
-    const FALLBACK_PEOPLE = [
-      ["P001","Alexander José Cornejo Piña","Rama Troncal","P002","P003","P082","Núcleo principal del árbol."],
-      ["P002","Pedro Cornejo Rojas","Rama Paterna","P008","P009","P003","Padre de Alexander y Zoiret."],
-      ["P003","María Rosario Piña Fagundez","Rama Materna","P021","P022","P002","Madre de Alexander y Zoiret."],
-      ["P004","Zoiret Carolina Cornejo Piña","Villegas Cornejo (Troncal/Mixto)","P002","P003","P067","Hermana de Alexander."],
-      ["P005","Ivonne Josefina Noriega Moya","Rama Troncal","","","P001","Ex-pareja / madre de P006 y P007."],
-      ["P006","María Alexandra Cornejo Noriega","Descendencia","P001","P005","","Hija de Alexander."],
-      ["P007","Hivonys Alejandra Cornejo Noriega","Descendencia","P001","P005","","Hija de Alexander."],
-      ["P008","Joaquín Cornejo Lugo","Cornejo Rojas","","","P009","Tronco paterno."],
-      ["P009","Zoila Rosa Rojas","Cornejo Rojas","","","P008","Tronco paterno."],
-      ["P010","José Joaquín Cornejo Rojas","Cornejo Pérez","P008","P009","P050",""],
-      ["P011","Eduardo Cornejo Rojas","Cornejo Camejo","P008","P009","P054",""],
-      ["P012","Yelit del Carmen Cornejo Rojas","Medina Cornejo","P008","P009","P057",""],
-      ["P013","Carmen Ramona Cornejo Rojas","Gómes Cornejo","P008","P009","P058",""],
-      ["P014","Cristina Mieres","Cornejo Mieres","","","P008",""],
-      ["P015","Rossi Cornejo Mieres","Cornejo Mieres","P008","P014","",""],
-      ["P016","Yennair Cornejo Mieres","Jardim Cornejo","P008","P014","P064",""],
-      ["P017","Nixon Cornejo Mieres","Cornejo Mieres","P008","P014","",""],
-      ["P018","Henry Cornejo Mieres","Cornejo Mieres","P008","P014","",""],
-      ["P019","Gonzalo Aguirre","Aguirre Rojas","","","P009",""],
-      ["P020","Luz Mary Aguirre Rojas","Aguirre Rojas / Avendaño Aguirre","P019","P009","P079",""],
-      ["P021","Pedro José Piña Ramírez","Piña Fagundez","","","P022",""],
-      ["P022","Valerina Fagundez Díaz","Piña Fagundez","P024","P025","P021",""],
-      ["P023","José Eduardo Piña Fagundez","Piña Blanco","P021","P022","P077",""],
-      ["P024","Guillermo Fagundez","Fagundez Díaz","","","P025",""],
-      ["P025","Cruz Alejandra Díaz de Fagundes","Fagundez Díaz","","","P024",""],
-      ["P031","Pedro Alberto Fagundez","Fagundez Soto / Cabello","P024","P025","P041",""],
-      ["P032","Sara Fagundez","Caraballo Fagundez","P024","P025","P045",""],
-      ["P033","William Nolasco Fagundez","Fagundez","P024","P025","",""],
-      ["P034","José Gregorio Fagundez","Fagundez","P024","P025","",""],
-      ["P035","Katty Delfina Fagundez","Fagundez","P024","P025","P048",""],
-      ["P036","César Fagundez","Fagundez","P024","P025","",""],
-      ["P037","Alicia Soto","Fagundez Soto","","","P031",""],
-      ["P038","Pedro Alberto Fagundez Soto","Fagundez Soto","P031","P037","",""],
-      ["P039","Yudith Fagundez Soto","Mata Fagundez / Galantón Fagundez","P031","P037","P073",""],
-      ["P040","Guillermo Fagundez Soto","Fagundez Soto","P031","P037","",""],
-      ["P041","Rubys Cabello","Fagundez Cabello","","","P031",""],
-      ["P042","Pedro Fagundez Cabello","Fagundez Cabello","P031","P041","",""],
-      ["P043","Indira Fagundez Cabello","Fagundez Cabello","P031","P041","",""],
-      ["P044","Sadet Fagundez Cabello","Fagundez Cabello","P031","P041","",""],
-      ["P045","Cruz Caraballo","Caraballo Fagundez","","","P032",""],
-      ["P046","Nohelia Caraballo Fagundez","Caraballo Fagundez","P032","P045","",""],
-      ["P047","Neomar Caraballo Fagundez","Caraballo Fagundez","P032","P045","",""],
-      ["P048","Rigoberto","Fagundez","","","P035",""],
-      ["P049","Rigoberto Fagundez","Fagundez","P048","P035","",""],
-      ["P050","Marielena Pérez","Cornejo Pérez","","","P010",""],
-      ["P051","Francisco Javier Cornejo Pérez","Cornejo Pérez","P010","P050","",""],
-      ["P052","Federico Andrés Cornejo Pérez","Cornejo Pérez","P010","P050","",""],
-      ["P053","Andrea Eugenia Cornejo Pérez","Cornejo Pérez","P010","P050","",""],
-      ["P054","Zamari Camejo","Cornejo Camejo","","","P011",""],
-      ["P055","Javier Eduardo Cornejo Camejo","Cornejo Camejo","P011","P054","",""],
-      ["P056","María Victoria Cornejo Camejo","Cornejo Camejo","P011","P054","",""],
-      ["P057","José Ángel Medina","Medina Cornejo","","","P012",""],
-      ["P058","Luis Gómes","Gómes Cornejo","","","P013",""],
-      ["P059","Luis Alejandro Gómes Cornejo","Gómes Cornejo","P013","P058","",""],
-      ["P060","Andreína Gómes Cornejo","Gómes Cornejo","P013","P058","",""],
-      ["P061","Luz Anyelit Gómes Cornejo","Gómes Cornejo","P013","P058","",""],
-      ["P062","Manuel Alejandro Arias Cornejo","Cornejo Mieres","P015","","",""],
-      ["P063","María José Contreras Cornejo","Cornejo Mieres","P015","","",""],
-      ["P064","Antonio Fernando Jardim Goncalves","Jardim Cornejo","","","P016",""],
-      ["P065","María Angélica Jardim Cornejo","Jardim Cornejo","P016","P064","",""],
-      ["P066","Joaquín Jardim Cornejo","Jardim Cornejo","P016","P064","",""],
-      ["P067","Daniel Alexander Villegas Hidalgo","Villegas Cornejo","","","P004",""],
-      ["P068","Dayret Mitzay Villegas Cornejo","Villegas Cornejo","P067","P004","",""],
-      ["P069","Danyret Melanny Villegas Cornejo","Villegas Cornejo","P067","P004","",""],
-      ["P070","Derek Alejandro Villegas Cornejo","Villegas Cornejo","P067","P004","",""],
-      ["P071","Innoys Veneidys Mata Fagundez","Mata Fagundez","P039","","",""],
-      ["P072","Yoneidys Nathaly Mata Fagundez","Mata Fagundez","P039","","",""],
-      ["P073","Galantón","Galantón Fagundez","","","P039",""],
-      ["P074","Christopher Galantón Fagundez","Galantón Fagundez","P073","P039","",""],
-      ["P075","José Ángel Medina Cornejo","Medina Cornejo","P057","P012","",""],
-      ["P076","Miguel Ángel Medina Cornejo","Medina Cornejo","P057","P012","",""],
-      ["P077","Zulay Blanco","Piña Blanco","","","P023",""],
-      ["P078","Yaluz Airam Piña Blanco","Piña Blanco","P023","P077","",""],
-      ["P079","Walter Iván Avendaño Márquez","Avendaño Aguirre","","","P020",""],
-      ["P080","Génesis Gabriela Avendaño Aguirre","Avendaño Aguirre","P079","P020","",""],
-      ["P081","Sofía Nazareth Avendaño Aguirre","Avendaño Aguirre","P079","P020","",""],
-      ["P082","Yanneilis Ynes Cedeño Rodríguez","Cedeño Rodríguez","","","P001","Pareja actual de Alexander."]
-    ];
+    /**
+     * ESTADO EN MEMORIA (100% SOLO LECTURA, SIN LOCALSTORAGE)
+     */
+    let PEOPLE = {};
+    let UNIONS = [];
+    let RELATIONS_COUNT = 0;
 
-    const FALLBACK_RELATIONS = [
-      ["P001","Pareja de","P082"],
-      ["P001","Ex-pareja de","P005"],
-      ["P031","Ex-pareja de","P037"],
-      ["P031","Pareja de","P041"]
+    const collapsedUnions = new Set();
+    const collapsedSubfamilyGroups = new Set();
+    let activeView = "inicio"; // "inicio" o id de subfamilia
+
+    /**
+     * DEFINICIÓN DE SUBFAMILIAS AGRUPADAS EN RAMA PATERNA Y RAMA MATERNA
+     */
+    const SUBFAMILIAS = [
+      // Rama Paterna
+      { id: "sf-troncal", group: "paterna", title: "Troncal: Cornejo Piña", subtitle: "Alexander (P001), sus padres (P002 y P003), pareja e hijas (enlace troncal)", partnerIds: ["P002", "P001"], exactPairs: [["P002", "P003"], ["P001", "P005"]] },
+      { id: "sf-cornejo-rojas", group: "paterna", title: "Cornejo Rojas", subtitle: "Joaquín Cornejo Lugo (P008) y Zoila Rosa Rojas (P009)", exactPairs: [["P008", "P009"]] },
+      { id: "sf-cornejo-mieres", group: "paterna", title: "Cornejo Mieres", subtitle: "Joaquín Cornejo Lugo (P008) y Cristina Mieres (P014)", exactPairs: [["P008", "P014"]] },
+      { id: "sf-aguirre-rojas", group: "paterna", title: "Aguirre Rojas / Avendaño Aguirre", subtitle: "Zoila Rosa Rojas (P009) con Gonzalo Aguirre (P019) y descendencia de Luz Mary (P020)", exactPairs: [["P009", "P019"], ["P020", "P079"]], partnerIds: ["P019", "P020"] },
+      { id: "sf-cornejo-perez", group: "paterna", title: "Cornejo Pérez", subtitle: "José Joaquín Cornejo Rojas (P010) y Marielena Pérez (P050)", partnerIds: ["P010"] },
+      { id: "sf-cornejo-camejo", group: "paterna", title: "Cornejo Camejo", subtitle: "Eduardo Cornejo Rojas (P011) y Zamari Camejo (P054)", partnerIds: ["P011"] },
+      { id: "sf-medina-cornejo", group: "paterna", title: "Medina Cornejo", subtitle: "Yelit del Carmen Cornejo Rojas (P012) y José Ángel Medina (P057)", partnerIds: ["P012"] },
+      { id: "sf-gomes-cornejo", group: "paterna", title: "Gómes Cornejo", subtitle: "Carmen Ramona Cornejo Rojas (P013) y Luis Gómes (P058)", partnerIds: ["P013"] },
+      { id: "sf-rossi", group: "paterna", title: "Rossi Cornejo Mieres", subtitle: "Rossi Cornejo Mieres (P015) y descendencia", partnerIds: ["P015"] },
+      { id: "sf-jardim-cornejo", group: "paterna", title: "Jardim Cornejo", subtitle: "Yennair Cornejo Mieres (P016) y Antonio Fernando Jardim Goncalves (P064)", partnerIds: ["P016"] },
+
+      // Rama Materna
+      { id: "sf-villegas-cornejo", group: "materna", title: "Villegas Cornejo (Troncal/Mixto)", subtitle: "Zoiret Carolina Cornejo Piña (P004) y Daniel Alexander Villegas Hidalgo (P067)", partnerIds: ["P004"] },
+      { id: "sf-pina-fagundez", group: "materna", title: "Piña Fagundez", subtitle: "Pedro José Piña Ramírez (P021) y Valerina Fagundez Díaz (P022)", exactPairs: [["P021", "P022"]] },
+      { id: "sf-pina-blanco", group: "materna", title: "Piña Blanco", subtitle: "José Eduardo Piña Fagundez (P023) y Zulay Blanco (P077)", partnerIds: ["P023"] },
+      { id: "sf-fagundez-diaz", group: "materna", title: "Fagundez Díaz", subtitle: "Bisabuelos Guillermo Fagundez (P024) y Cruz Alejandra Díaz de Fagundes (P025)", exactPairs: [["P024", "P025"]] },
+      { id: "sf-fagundez-soto-cabello", group: "materna", title: "Fagundez Soto / Cabello / Caraballo", subtitle: "Pedro Alberto Fagundez (P031, uniones separadas), Sara (P032) y hermanos", partnerIds: ["P031", "P032"], singleIds: ["P033", "P034", "P035", "P036"] },
+      { id: "sf-yudith", group: "materna", title: "Mata Fagundez / Galantón Fagundez", subtitle: "Yudith Fagundez Soto (P039) y sus uniones/descendencia", partnerIds: ["P039"] }
     ];
 
     const SUBFAMILY_GROUPS = [
-      { id: "paterna", label: "Rama Paterna", note: "Troncal Cornejo Piña y ramas paternas." },
-      { id: "materna", label: "Rama Materna", note: "Enlace troncal/mixto Villegas Cornejo y ramas maternas." }
+      { id: "paterna", label: "Rama Paterna", note: "Incluye el núcleo troncal Cornejo Piña y las ramas Cornejo Rojas, Cornejo Mieres, Aguirre Rojas / Avendaño Aguirre, Cornejo Pérez, Cornejo Camejo, Medina Cornejo, Gómes Cornejo y Jardim Cornejo." },
+      { id: "materna", label: "Rama Materna", note: "Incluye el enlace troncal/mixto Villegas Cornejo y las ramas Piña Fagundez, Piña Blanco, Fagundez Díaz y descendencia Fagundez." }
     ];
 
-    const SUBFAMILIAS = [
-      { id: "sf-troncal", group: "paterna", title: "Troncal: Cornejo Piña", subtitle: "Alexander, padres, uniones e hijas", exactPairs: [["P002","P003"],["P001","P082"],["P001","P005"]] },
-      { id: "sf-cornejo-rojas", group: "paterna", title: "Cornejo Rojas", subtitle: "Joaquín Cornejo Lugo y Zoila Rosa Rojas", exactPairs: [["P008","P009"]] },
-      { id: "sf-cornejo-mieres", group: "paterna", title: "Cornejo Mieres", subtitle: "Joaquín Cornejo Lugo y Cristina Mieres", exactPairs: [["P008","P014"]] },
-      { id: "sf-aguirre-avendano", group: "paterna", title: "Aguirre / Avendaño Aguirre", subtitle: "Zoila Rosa Rojas, Gonzalo Aguirre y Luz Mary", exactPairs: [["P009","P019"],["P020","P079"]], partnerIds: ["P019","P020"] },
-      { id: "sf-cornejo-perez", group: "paterna", title: "Cornejo Pérez", subtitle: "José Joaquín Cornejo Rojas y Marielena Pérez", partnerIds: ["P010"] },
-      { id: "sf-cornejo-camejo", group: "paterna", title: "Cornejo Camejo", subtitle: "Eduardo Cornejo Rojas y Zamari Camejo", partnerIds: ["P011"] },
-      { id: "sf-medina-cornejo", group: "paterna", title: "Medina Cornejo", subtitle: "Yelit del Carmen Cornejo Rojas y José Ángel Medina", partnerIds: ["P012"] },
-      { id: "sf-gomes-cornejo", group: "paterna", title: "Gómes Cornejo", subtitle: "Carmen Ramona Cornejo Rojas y Luis Gómes", partnerIds: ["P013"] },
-      { id: "sf-jardim-cornejo", group: "paterna", title: "Jardim Cornejo", subtitle: "Yennair Cornejo Mieres y Antonio Fernando Jardim", partnerIds: ["P016"] },
-
-      { id: "sf-villegas-cornejo", group: "materna", title: "Villegas Cornejo (Troncal/Mixto)", subtitle: "Zoiret Carolina Cornejo Piña y Daniel Alexander Villegas", partnerIds: ["P004"] },
-      { id: "sf-pina-fagundez", group: "materna", title: "Piña Fagundez", subtitle: "Pedro José Piña Ramírez y Valerina Fagundez Díaz", exactPairs: [["P021","P022"]] },
-      { id: "sf-pina-blanco", group: "materna", title: "Piña Blanco", subtitle: "José Eduardo Piña Fagundez y Zulay Blanco", partnerIds: ["P023"] },
-      { id: "sf-fagundez-diaz", group: "materna", title: "Fagundez Díaz", subtitle: "Guillermo Fagundez y Cruz Alejandra Díaz", exactPairs: [["P024","P025"]] },
-      { id: "sf-fagundez-ramas", group: "materna", title: "Fagundez Soto / Cabello / Caraballo", subtitle: "Pedro Alberto Fagundez (uniones separadas) y Sara", partnerIds: ["P031","P032"], singleIds: ["P033","P034","P035","P036"] },
-      { id: "sf-mata-galanton", group: "materna", title: "Mata / Galantón Fagundez", subtitle: "Yudith Fagundez Soto y descendencia", partnerIds: ["P039"] }
-    ];
-
-    let PEOPLE = {};
-    let UNIONS = [];
-    let focusPersonId = "P001";
-    let activeSubfamilyId = null;
-    const collapsedUnions = new Set();
-    const collapsedGroups = new Set();
-
-    function escapeHtml(v) {
-      return String(v || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    /* ------------------------------------------------------------------
+     * UTILIDADES DE PARSEO Y NORMALIZACIÓN
+     * ------------------------------------------------------------------ */
+    function escapeHtml(value) {
+      return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
-    function norm(v) {
-      return String(v || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+    function normalizeText(value) {
+      return String(value || "")
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function getField(rowObj, candidateNames) {
+      const normalizedKeys = Object.keys(rowObj).reduce((acc, k) => {
+        acc[normalizeText(k)] = rowObj[k];
+        return acc;
+      }, {});
+      for (const name of candidateNames) {
+        const key = normalizeText(name);
+        if (normalizedKeys[key] !== undefined && String(normalizedKeys[key]).trim() !== "") {
+          return String(normalizedKeys[key]).trim();
+        }
+      }
+      return "";
+    }
+
+    /**
+     * Parser CSV robusto: soporta comillas dobles, comillas escapadas y saltos de línea internos.
+     */
+    function parseCSV(text) {
+      const clean = String(text || "").replace(/^\uFEFF/, "");
+      const rows = [];
+      let row = [];
+      let val = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        const next = clean[i + 1];
+
+        if (ch === '"' && inQuotes && next === '"') {
+          val += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === "," && !inQuotes) {
+          row.push(val);
+          val = "";
+        } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+          if (ch === "\r" && next === "\n") i++;
+          row.push(val);
+          if (row.some((cell) => cell.trim() !== "")) rows.push(row);
+          row = [];
+          val = "";
+        } else {
+          val += ch;
+        }
+      }
+
+      if (val.length > 0 || row.length > 0) {
+        row.push(val);
+        if (row.some((cell) => cell.trim() !== "")) rows.push(row);
+      }
+
+      return rows;
+    }
+
+    function tableToObjects(rows, requiredHeaders) {
+      const normalizedRequired = requiredHeaders.map(normalizeText);
+      const headerIdx = rows.findIndex((r) => {
+        const normRow = r.map(normalizeText);
+        return normalizedRequired.every((req) => normRow.includes(req));
+      });
+
+      if (headerIdx === -1) {
+        throw new Error("No se encontraron los encabezados esperados: " + requiredHeaders.join(", "));
+      }
+
+      const headers = rows[headerIdx].map((h) => h.trim());
+      return rows.slice(headerIdx + 1).map((r) => {
+        const obj = {};
+        headers.forEach((h, idx) => {
+          obj[h] = (r[idx] || "").trim();
+        });
+        return obj;
+      });
     }
 
     function pairKey(a, b) {
       return [a, b].sort().join("__");
     }
 
-    function parseCSV(text) {
-      const clean = String(text || "").replace(/^\uFEFF/, "");
-      const rows = [];
-      let row = [], val = "", inQuotes = false;
-      for (let i = 0; i < clean.length; i++) {
-        const ch = clean[i], next = clean[i + 1];
-        if (ch === '"' && inQuotes && next === '"') { val += '"'; i++; }
-        else if (ch === '"') { inQuotes = !inQuotes; }
-        else if (ch === "," && !inQuotes) { row.push(val); val = ""; }
-        else if ((ch === "\n" || ch === "\r") && !inQuotes) {
-          if (ch === "\r" && next === "\n") i++;
-          row.push(val);
-          if (row.some((c) => c.trim() !== "")) rows.push(row);
-          row = []; val = "";
-        } else { val += ch; }
-      }
-      if (val.length || row.length) {
-        row.push(val);
-        if (row.some((c) => c.trim() !== "")) rows.push(row);
-      }
-      return rows;
-    }
+    /**
+     * Construye PEOPLE y UNIONS a partir de las filas vivas de Google Sheets.
+     * Separa estrictamente "Ex-pareja de" y "Pareja de" (sin distinguir entre unión y pareja).
+     */
+    function buildGraphFromCSV(personasObjs, relacionesObjs) {
+      const peopleMap = {};
 
-    function rowsToObjects(rows, reqHeaders) {
-      const req = reqHeaders.map(norm);
-      const idx = rows.findIndex((r) => {
-        const nr = r.map(norm);
-        return req.every((h) => nr.includes(h));
-      });
-      if (idx === -1) throw new Error("Encabezados CSV no encontrados");
-      const headers = rows[idx].map((h) => h.trim());
-      return rows.slice(idx + 1).map((r) => {
-        const o = {};
-        headers.forEach((h, i) => { o[h] = (r[i] || "").trim(); });
-        return o;
-      });
-    }
+      personasObjs.forEach((row) => {
+        const id = getField(row, ["ID", "Id", "Código"]).toUpperCase();
+        if (!id || !/^P\d+/i.test(id)) return;
 
-    function getField(row, names) {
-      const map = {};
-      Object.keys(row).forEach((k) => { map[norm(k)] = row[k]; });
-      for (const n of names) {
-        const v = map[norm(n)];
-        if (v !== undefined && String(v).trim() !== "") return String(v).trim();
-      }
-      return "";
-    }
-
-    function buildGraph(peopleRows, relRows) {
-      const map = {};
-      peopleRows.forEach((r) => {
-        const id = getField(r, ["ID", "Id"]).toUpperCase();
-        if (!/^P\d+$/i.test(id)) return;
-        map[id] = {
-          id,
-          name: getField(r, ["Nombre Completo", "Nombre"]),
-          branch: getField(r, ["Rama", "Rama Familiar", "Subfamilia"]),
-          father: getField(r, ["ID Padre", "Padre"]).toUpperCase(),
-          mother: getField(r, ["ID Madre", "Madre"]).toUpperCase(),
-          partner: getField(r, ["ID Pareja", "Pareja"]).toUpperCase(),
-          birthDate: getField(r, ["Fecha Nacimiento", "Nacimiento"]),
-          birthPlace: getField(r, ["Lugar Nacimiento", "Lugar"]),
-          notes: getField(r, ["Notas"])
+        peopleMap[id] = {
+          id: id,
+          name: getField(row, ["Nombre Completo", "Nombre"]),
+          gen: getField(row, ["Generación", "Generacion"]) || "",
+          sex: getField(row, ["Sexo", "Género", "Genero"]),
+          branch: getField(row, ["Rama", "Rama Familiar", "Subfamilia"]),
+          birthDate: getField(row, ["Fecha Nacimiento", "Fecha de Nacimiento", "Nacimiento"]),
+          birthPlace: getField(row, ["Lugar Nacimiento", "Lugar de Nacimiento"]),
+          father: getField(row, ["ID Padre", "Padre"]).toUpperCase(),
+          mother: getField(row, ["ID Madre", "Madre"]).toUpperCase(),
+          notes: getField(row, ["Notas", "Observaciones"])
         };
       });
 
-      const unions = new Map();
-      const childSets = new Map();
-      const addChild = (pid, cid) => {
-        if (!map[pid] || !map[cid]) return;
-        if (!childSets.has(pid)) childSets.set(pid, new Set());
-        childSets.get(pid).add(cid);
-      };
+      const unionsByPair = new Map();
+      const childrenByParent = new Map();
 
-      Object.values(map).forEach((p) => {
-        if (p.father) addChild(p.father, p.id);
-        if (p.mother) addChild(p.mother, p.id);
-        if (p.partner && map[p.partner]) {
-          const k = pairKey(p.id, p.partner);
-          if (!unions.has(k)) {
-            unions.set(k, { id: "u-" + k, kind: "active", label: "Pareja de", partners: [p.id, p.partner], children: new Set() });
+      function addChildToParent(parentId, childId) {
+        if (!parentId || !childId || !peopleMap[parentId] || !peopleMap[childId]) return;
+        if (!childrenByParent.has(parentId)) childrenByParent.set(parentId, new Set());
+        childrenByParent.get(parentId).add(childId);
+      }
+
+      // Leer vínculos padre/madre desde Personas
+      Object.values(peopleMap).forEach((p) => {
+        if (p.father && peopleMap[p.father]) addChildToParent(p.father, p.id);
+        if (p.mother && peopleMap[p.mother]) addChildToParent(p.mother, p.id);
+      });
+
+      // Leer pestaña Relaciones
+      let validRelations = 0;
+      relacionesObjs.forEach((row) => {
+        const origen = getField(row, ["ID Origen", "Origen"]).toUpperCase();
+        const destino = getField(row, ["ID Destino", "Destino"]).toUpperCase();
+        const tipoRaw = getField(row, ["Tipo de Relación", "Tipo de Relacion", "Relación", "Relacion"]);
+        if (!origen || !destino || !tipoRaw) return;
+        validRelations += 1;
+
+        const tipo = normalizeText(tipoRaw);
+
+        if (tipo.includes("ex-pareja") || tipo.includes("ex pareja") || tipo.includes("expareja")) {
+          if (peopleMap[origen] && peopleMap[destino]) {
+            const key = pairKey(origen, destino);
+            unionsByPair.set(key, {
+              id: "u-" + key,
+              kind: "Ex-pareja",
+              label: "Ex-pareja / 1ª unión",
+              partners: [origen, destino],
+              children: new Set()
+            });
           }
-        }
-      });
-
-      relRows.forEach((r) => {
-        const o = getField(r, ["ID Origen", "Origen"]).toUpperCase();
-        const d = getField(r, ["ID Destino", "Destino"]).toUpperCase();
-        const t = norm(getField(r, ["Tipo de Relación", "Tipo de Relacion", "Relación"]));
-        if (!map[o] || !map[d] || !t) return;
-        if (t.includes("ex-pareja") || t.includes("expareja")) {
-          const k = pairKey(o, d);
-          unions.set(k, { id: "u-" + k, kind: "past", label: "Ex-pareja de", partners: [o, d], children: new Set() });
-        } else if (t.includes("pareja") || t.includes("union")) {
-          const k = pairKey(o, d);
-          if (!unions.has(k)) {
-            unions.set(k, { id: "u-" + k, kind: "active", label: "Pareja de", partners: [o, d], children: new Set() });
+        } else if (tipo.includes("pareja") || tipo.includes("union") || tipo.includes("espos") || tipo.includes("conyuge")) {
+          if (peopleMap[origen] && peopleMap[destino]) {
+            const key = pairKey(origen, destino);
+            if (!unionsByPair.has(key)) {
+              unionsByPair.set(key, {
+                id: "u-" + key,
+                kind: "Pareja actual",
+                label: "Pareja / Unión",
+                partners: [origen, destino],
+                children: new Set()
+              });
+            }
           }
-        } else if (t.includes("padre de") || t.includes("madre de")) {
-          addChild(o, d);
-        }
-      });
-
-      const assigned = new Set();
-      Object.values(map).forEach((c) => {
-        if (c.father && c.mother && map[c.father] && map[c.mother]) {
-          const k = pairKey(c.father, c.mother);
-          if (!unions.has(k)) {
-            unions.set(k, { id: "u-" + k, kind: "active", label: "Pareja de", partners: [c.father, c.mother], children: new Set() });
+        } else if (tipo.includes("padre de") || tipo.includes("madre de")) {
+          addChildToParent(origen, destino);
+          if (peopleMap[destino]) {
+            if (tipo.includes("padre de") && !peopleMap[destino].father) peopleMap[destino].father = origen;
+            if (tipo.includes("madre de") && !peopleMap[destino].mother) peopleMap[destino].mother = origen;
           }
-          unions.get(k).children.add(c.id);
-          assigned.add(c.id);
+        } else if (tipo.includes("hijo de") || tipo.includes("hija de")) {
+          addChildToParent(destino, origen);
         }
       });
 
-      childSets.forEach((set, pid) => {
-        const solo = Array.from(set).filter((cid) => !assigned.has(cid));
-        if (solo.length) {
-          const k = "solo__" + pid;
-          unions.set(k, { id: "u-" + k, kind: "active", label: "Descendencia", partners: [pid], children: new Set(solo) });
+      // Asignar hijos a la unión exacta de sus dos padres (sin mezclar)
+      const assignedChildren = new Set();
+      Object.values(peopleMap).forEach((child) => {
+        if (child.father && child.mother && peopleMap[child.father] && peopleMap[child.mother]) {
+          const key = pairKey(child.father, child.mother);
+          if (!unionsByPair.has(key)) {
+            unionsByPair.set(key, {
+              id: "u-" + key,
+              kind: "Pareja actual",
+              label: "Pareja / Unión",
+              partners: [child.father, child.mother],
+              children: new Set()
+            });
+          }
+          unionsByPair.get(key).children.add(child.id);
+          assignedChildren.add(child.id);
         }
       });
 
-      PEOPLE = map;
-      UNIONS = Array.from(unions.values()).map((u) => ({ ...u, children: Array.from(u.children).sort() }));
-    }
+      // Hijos con un solo padre/madre registrado (se muestran en un bloque propio de esa persona)
+      childrenByParent.forEach((childSet, parentId) => {
+        const soloChildren = Array.from(childSet).filter((cid) => !assignedChildren.has(cid));
+        if (soloChildren.length > 0) {
+          const key = "solo__" + parentId;
+          unionsByPair.set(key, {
+            id: "u-" + key,
+            kind: "Descendencia directa",
+            label: "Descendencia registrada",
+            partners: [parentId],
+            children: new Set(soloChildren)
+          });
+        }
+      });
 
-    function useFallbackData(reason) {
-      const pRows = FALLBACK_PEOPLE.map(([id,name,branch,father,mother,partner,notes]) => ({
-        ID: id, "Nombre Completo": name, Rama: branch, "ID Padre": father, "ID Madre": mother, "ID Pareja": partner, Notas: notes
+      // Convertir Sets a Arrays ordenados por ID
+      const unionsArray = Array.from(unionsByPair.values()).map((u) => ({
+        id: u.id,
+        kind: u.kind,
+        label: u.label,
+        partners: u.partners,
+        children: Array.from(u.children).sort()
       }));
-      const rRows = FALLBACK_RELATIONS.map(([o,t,d]) => ({ "ID Origen": o, "Tipo de Relación": t, "ID Destino": d }));
-      buildGraph(pRows, rRows);
-      document.getElementById("totalCount").textContent = String(Object.keys(PEOPLE).length);
-      document.getElementById("syncStatus").textContent = "Respaldo local activo (" + reason + ")";
-      document.getElementById("syncStatus").className = "font-semibold text-[#6E2C26]";
+
+      return { peopleMap, unionsArray, validRelations };
     }
 
+    /**
+     * Descarga ambos CSV en vivo con cache: "no-store" y marca temporal anti-caché.
+     */
     async function loadLiveData() {
       const statusEl = document.getElementById("syncStatus");
+      const stage = document.getElementById("treeStage");
       statusEl.textContent = "Sincronizando con Google Sheets...";
-      statusEl.className = "font-semibold text-[#8B6914]";
+      statusEl.className = "font-semibold text-[#8C6B32]";
+
       try {
         const ts = Date.now();
         const [resP, resR] = await Promise.all([
-          fetch(CSV_URLS.personas + "&t=" + ts, { cache: "no-store" }),
-          fetch(CSV_URLS.relaciones + "&t=" + ts, { cache: "no-store" })
+          fetch(CSV_SOURCES.personas + "&t=" + ts, { cache: "no-store" }),
+          fetch(CSV_SOURCES.relaciones + "&t=" + ts, { cache: "no-store" })
         ]);
-        if (!resP.ok || !resR.ok) throw new Error("HTTP " + resP.status + "/" + resR.status);
-        const [txtP, txtR] = await Promise.all([resP.text(), resR.text()]);
-        const pObjs = rowsToObjects(parseCSV(txtP), ["ID", "Nombre Completo"]);
-        const rObjs = rowsToObjects(parseCSV(txtR), ["ID Origen", "Tipo de Relación"]);
-        buildGraph(pObjs, rObjs);
-        const total = Object.keys(PEOPLE).length;
-        document.getElementById("totalCount").textContent = String(total);
-        statusEl.textContent = "En vivo · " + total + " personas";
-        statusEl.className = "font-semibold text-[#4A5A3A]";
+
+        if (!resP.ok || !resR.ok) {
+          throw new Error("Respuesta HTTP inválida al leer los archivos CSV (" + resP.status + " / " + resR.status + ").");
+        }
+
+        const [textP, textR] = await Promise.all([resP.text(), resR.text()]);
+        const rowsP = parseCSV(textP);
+        const rowsR = parseCSV(textR);
+
+        const personasObjs = tableToObjects(rowsP, ["ID", "Nombre Completo"]);
+        const relacionesObjs = tableToObjects(rowsR, ["ID Origen", "Tipo de Relación"]);
+
+        const built = buildGraphFromCSV(personasObjs, relacionesObjs);
+        PEOPLE = built.peopleMap;
+        UNIONS = built.unionsArray;
+        RELATIONS_COUNT = built.validRelations;
+
+        const totalPeople = Object.keys(PEOPLE).length;
+        document.getElementById("totalPeopleCount").textContent = String(totalPeople);
+        statusEl.textContent = "Sincronizado en vivo desde Google Sheets · " + totalPeople + " personas · " + RELATIONS_COUNT + " relaciones";
+        statusEl.className = "font-semibold text-[#4A5238]";
+
+        renderSubfamilyNav();
+        renderStage();
       } catch (err) {
-        useFallbackData("sin conexión CSV");
+        console.error("Error al sincronizar CSV:", err);
+        statusEl.textContent = "Error al conectar con Google Sheets";
+        statusEl.className = "font-semibold text-[#6E2C26]";
+        document.getElementById("totalPeopleCount").textContent = "!";
+
+        stage.innerHTML = "";
+        const errBox = document.createElement("div");
+        errBox.className = "text-center py-8 px-4 space-y-3";
+        errBox.innerHTML =
+          '<p class="text-lg font-bold text-[#6E2C26]">No se pudo descargar la base de datos en vivo</p>' +
+          '<p class="text-sm text-[#5C4936] max-w-xl mx-auto">' +
+          escapeHtml(err.message || "Verifica tu conexión a internet o que las pestañas Personas y Relaciones sigan publicadas como CSV.") +
+          '</p>';
+
+        const retryBtn = document.createElement("button");
+        retryBtn.type = "button";
+        retryBtn.className = "btn-gold px-4 py-2 text-sm font-bold";
+        retryBtn.textContent = "↻ Reintentar conexión";
+        retryBtn.addEventListener("click", loadLiveData);
+        errBox.appendChild(retryBtn);
+        stage.appendChild(errBox);
       }
-      renderSubfamilyGroups();
-      renderTree();
     }
 
-    function initials(name) {
-      return String(name || "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
+    /* ------------------------------------------------------------------
+     * COMPONENTES VISUALES: RETRATOS, TARJETAS Y RAMAS
+     * ------------------------------------------------------------------ */
+    function getInitials(name) {
+      const stop = new Set(["de", "del", "la", "las", "los"]);
+      return String(name || "")
+        .split(/\s+/)
+        .filter((w) => w && !stop.has(w.toLowerCase()))
+        .slice(0, 2)
+        .map((w) => w[0].toUpperCase())
+        .join("");
     }
 
-    function createPortrait(person, large) {
+    function createAvatarNode(person, sizeClass) {
       const wrap = document.createElement("div");
-      wrap.className = "portrait-ring" + (large ? " portrait-ring-lg" : "");
+      wrap.className = sizeClass ? "medallion " + sizeClass : "medallion";
+
       const img = document.createElement("img");
       img.alt = person.name;
-      let idx = 0;
-      img.addEventListener("error", () => {
-        idx += 1;
-        if (idx < PHOTO_EXTS.length) {
-          img.src = "fotos/" + person.id + "." + PHOTO_EXTS[idx];
+      let extIndex = 0;
+
+      function tryNext() {
+        extIndex += 1;
+        if (extIndex < PHOTO_EXTS.length) {
+          img.src = "fotos/" + person.id + "." + PHOTO_EXTS[extIndex];
         } else {
-          wrap.innerHTML = '<span class="font-display font-bold text-[#6E2C26] ' + (large ? 'text-2xl' : 'text-sm') + '">' + escapeHtml(initials(person.name)) + '</span>';
+          wrap.innerHTML = "";
+          const span = document.createElement("span");
+          span.className = "font-bold text-[#6E2C26] tracking-wide " + (sizeClass ? "text-2xl" : "text-base");
+          span.textContent = getInitials(person.name);
+          wrap.appendChild(span);
         }
-      });
+      }
+
+      img.addEventListener("error", tryNext);
       img.src = "fotos/" + person.id + "." + PHOTO_EXTS[0];
       wrap.appendChild(img);
       return wrap;
     }
 
-    function createInterlockingRings(isPast) {
-      const span = document.createElement("span");
-      span.className = "inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#FCF7EA] border border-[#8B6914] shadow-sm";
-      span.title = isPast ? "Ex-pareja de" : "Pareja de";
-      if (isPast) {
-        span.innerHTML = '<svg class="w-5 h-5 text-[#6E2C26]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"><path d="M4 12h6M14 12h6M9.5 9.5l5 5M14.5 9.5l-5 5" stroke-linecap="round"/></svg>';
-      } else {
-        span.innerHTML = '<svg class="w-5 h-5 text-[#8B6914]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="12" r="5.2"/><circle cx="15" cy="12" r="5.2"/></svg>';
-      }
-      return span;
-    }
-
-    function createCartouche(personId, opts) {
+    function createPersonCard(personId, options) {
       const p = PEOPLE[personId];
       if (!p) return null;
-      const o = opts || {};
+      const opts = options || {};
 
-      const card = document.createElement("div");
-      card.className = "cartouche p-3 flex items-center gap-3 w-full sm:w-auto sm:min-w-[240px] max-w-full cursor-pointer " + (o.featured ? "cartouche-featured" : "");
-      card.addEventListener("click", () => openPersonModal(personId));
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className =
+        "person-card text-left p-3 flex items-center gap-3 w-full sm:w-auto sm:min-w-[245px] max-w-full cursor-pointer " +
+        (opts.featured ? "person-card-featured" : "");
+      btn.addEventListener("click", function () {
+        openPersonModal(personId);
+      });
 
-      card.appendChild(createPortrait(p, false));
+      btn.appendChild(createAvatarNode(p));
 
-      const body = document.createElement("div");
-      body.className = "min-w-0 flex-1";
-      if (o.tag) {
-        const tag = document.createElement("span");
-        tag.className = "inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full mb-0.5 " + (o.tagClass || "badge-active");
-        tag.textContent = o.tag;
-        body.appendChild(tag);
-      }
-      const name = document.createElement("div");
-      name.className = "font-bold text-base sm:text-[17px] leading-snug text-[#2C2117]";
-      name.textContent = p.name;
-      body.appendChild(name);
+      const info = document.createElement("div");
+      info.className = "min-w-0 flex-1";
 
-      if (o.focusAction) {
-        const sub = document.createElement("button");
-        sub.type = "button";
-        sub.className = "text-[11px] underline text-[#8B6914] mt-0.5 bg-transparent border-0 p-0 cursor-pointer";
-        sub.textContent = "Centrar en árbol";
-        sub.addEventListener("click", (e) => {
-          e.stopPropagation();
-          focusPersonId = personId;
-          activeSubfamilyId = null;
-          renderSubfamilyGroups();
-          renderTree();
-        });
-        body.appendChild(sub);
+      const topRow = document.createElement("div");
+      topRow.className = "flex flex-wrap items-center gap-1.5 mb-0.5";
+
+      if (opts.roleBadge) {
+        const badge = document.createElement("span");
+        badge.className = "text-[10px] px-1.5 py-0.5 rounded font-semibold " + (opts.roleClass || "badge-union-2");
+        badge.textContent = opts.roleBadge;
+        topRow.appendChild(badge);
       }
 
-      card.appendChild(body);
-      return card;
+      const nameEl = document.createElement("div");
+      nameEl.className = "text-sm sm:text-[15px] font-bold text-[#2C2219] leading-snug";
+      nameEl.textContent = p.name;
+
+      if (topRow.childNodes.length > 0) info.appendChild(topRow);
+      info.appendChild(nameEl);
+
+      if (p.birthDate || p.birthPlace) {
+        const meta = document.createElement("div");
+        meta.className = "text-[11px] text-[#5C4936] italic truncate mt-0.5";
+        meta.textContent = [p.birthDate, p.birthPlace].filter(Boolean).join(" · ");
+        info.appendChild(meta);
+      }
+
+      btn.appendChild(info);
+      return btn;
     }
 
-    function createUnionCard(union) {
-      const isPast = union.kind === "past";
-      const isCollapsed = collapsedUnions.has(union.id);
+    function createUnionSymbol(isEx) {
+      const sep = document.createElement("span");
+      sep.className = "union-divider";
+      if (isEx) {
+        sep.title = "Ex-pareja / Separación";
+        sep.innerHTML =
+          '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
+          '<path d="M5 12h6M13 12h6M9.5 9.5l5 5M14.5 9.5l-5 5" stroke-linecap="round" />' +
+          '</svg>';
+      } else {
+        sep.title = "Unión / Pareja";
+        sep.innerHTML =
+          '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">' +
+          '<circle cx="9.2" cy="12" r="5.2" />' +
+          '<circle cx="14.8" cy="12" r="5.2" />' +
+          '</svg>';
+      }
+      return sep;
+    }
+
+    function createUnionBlock(unionObj) {
+      if (!unionObj) return null;
+      const isCollapsed = collapsedUnions.has(unionObj.id);
+      const isEx = unionObj.kind === "Ex-pareja";
 
       const box = document.createElement("div");
-      box.className = "union-cluster p-3.5 sm:p-4 space-y-3";
+      box.className = "union-box p-3.5 sm:p-4 space-y-3";
 
-      const top = document.createElement("div");
-      top.className = "flex flex-wrap items-center justify-between gap-2";
+      const header = document.createElement("div");
+      header.className = "flex flex-wrap items-center justify-between gap-2";
 
-      const badge = document.createElement("span");
-      badge.className = "text-xs font-bold px-2.5 py-0.5 rounded-full " + (isPast ? "badge-past" : "badge-active");
-      badge.textContent = union.label + (union.children.length ? " · " + union.children.length + " descendiente(s)" : "");
-      top.appendChild(badge);
+      const labelWrap = document.createElement("div");
+      labelWrap.className = "flex flex-wrap items-center gap-2";
 
-      if (union.children.length > 0) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "btn-scroll px-2.5 py-1 text-xs font-bold";
-        btn.textContent = isCollapsed ? "+ Expandir" : "− Colapsar";
-        btn.addEventListener("click", () => {
-          if (collapsedUnions.has(union.id)) collapsedUnions.delete(union.id);
-          else collapsedUnions.add(union.id);
-          renderTree();
+      const pill = document.createElement("span");
+      pill.className = "text-[11px] px-2.5 py-0.5 rounded-full font-bold " + (isEx ? "badge-union-1" : "badge-union-2");
+      pill.textContent = unionObj.label;
+      labelWrap.appendChild(pill);
+
+      const countSpan = document.createElement("span");
+      countSpan.className = "text-xs text-[#5C4936] italic";
+      countSpan.textContent = unionObj.children.length
+        ? unionObj.children.length + (unionObj.children.length === 1 ? " hijo/a registrado" : " hijos registrados")
+        : "Sin hijos registrados en esta unión";
+      labelWrap.appendChild(countSpan);
+      header.appendChild(labelWrap);
+
+      if (unionObj.children.length > 0) {
+        const toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "btn-vintage px-2.5 py-1 text-xs font-bold shrink-0";
+        toggleBtn.textContent = isCollapsed ? "+ Expandir (" + unionObj.children.length + ")" : "− Colapsar";
+        toggleBtn.addEventListener("click", function () {
+          if (collapsedUnions.has(unionObj.id)) collapsedUnions.delete(unionObj.id);
+          else collapsedUnions.add(unionObj.id);
+          renderStage();
         });
-        top.appendChild(btn);
+        header.appendChild(toggleBtn);
       }
-      box.appendChild(top);
 
-      const bridge = document.createElement("div");
-      bridge.className = "union-bridge-row " + (union.partners.length >= 2 ? "has-pair" : "");
-      union.partners.forEach((pid, i) => {
-        if (i > 0) bridge.appendChild(createInterlockingRings(isPast));
-        const c = createCartouche(pid, {
-          featured: pid === focusPersonId,
-          tag: pid === "P001" ? "Eje principal" : (isPast && i > 0 ? "Unión anterior" : null),
-          tagClass: isPast ? "badge-past" : "badge-active",
-          focusAction: pid !== focusPersonId
+      box.appendChild(header);
+
+      const partnersRow = document.createElement("div");
+      partnersRow.className = "union-bridge " + (unionObj.partners.length >= 2 ? "union-bridge-paired" : "");
+      unionObj.partners.forEach((pid, idx) => {
+        if (idx > 0) {
+          partnersRow.appendChild(createUnionSymbol(isEx));
+        }
+        const card = createPersonCard(pid, {
+          featured: pid === "P001",
+          roleBadge: pid === "P001" ? "Principal" : (isEx && idx > 0 ? "Ex-pareja" : null),
+          roleClass: isEx ? "badge-union-1" : "badge-union-2"
         });
-        if (c) bridge.appendChild(c);
+        if (card) partnersRow.appendChild(card);
       });
-      box.appendChild(bridge);
+      box.appendChild(partnersRow);
 
-      if (union.children.length > 0 && !isCollapsed) {
-        const trunk = document.createElement("div");
-        trunk.className = "descent-trunk";
-        const rail = document.createElement("div");
-        rail.className = "descent-rail space-y-2.5";
-        union.children.forEach((cid) => {
-          const node = document.createElement("div");
-          node.className = "descent-node";
-          const childCard = createCartouche(cid, { focusAction: true });
-          if (childCard) node.appendChild(childCard);
-          rail.appendChild(node);
+      if (unionObj.children.length > 0 && !isCollapsed) {
+        const descentStem = document.createElement("div");
+        descentStem.className = "union-descent-stem";
+
+        const childrenWrap = document.createElement("div");
+        childrenWrap.className = "union-children-rail pt-1 space-y-2.5";
+        unionObj.children.forEach((cid) => {
+          const item = document.createElement("div");
+          item.className = "branch-item";
+          const childCard = createPersonCard(cid, {
+            roleBadge: (cid === "P006" || cid === "P007") ? "Hija" : null
+          });
+          if (childCard) item.appendChild(childCard);
+          childrenWrap.appendChild(item);
         });
-        trunk.appendChild(rail);
-        box.appendChild(trunk);
+        descentStem.appendChild(childrenWrap);
+        box.appendChild(descentStem);
       }
 
       return box;
     }
 
-    function renderSubfamilyGroups() {
-      const host = document.getElementById("subfamilyGroupsHost");
-      host.innerHTML = "";
+    /* ------------------------------------------------------------------
+     * NAVEGACIÓN POR SUBFAMILIAS (RAMA PATERNA / RAMA MATERNA)
+     * ------------------------------------------------------------------ */
+    function renderSubfamilyNav() {
+      const nav = document.getElementById("subfamilyNav");
+      nav.innerHTML = "";
+
       SUBFAMILY_GROUPS.forEach((grp) => {
-        const list = SUBFAMILIAS.filter((s) => s.group === grp.id);
-        const collapsed = collapsedGroups.has(grp.id);
+        const items = SUBFAMILIAS.filter((sf) => sf.group === grp.id);
+        const isCollapsed = collapsedSubfamilyGroups.has(grp.id);
 
-        const panel = document.createElement("div");
-        panel.className = "rounded-xl border border-[#8B6914]/45 bg-[#FCF7EA]/80 p-3 space-y-2";
+        const groupBox = document.createElement("div");
+        groupBox.className = "rounded-xl border border-[#8C6B32]/40 bg-[#FAF4E6]/75 p-2.5 sm:p-3 space-y-2";
 
-        const hdr = document.createElement("div");
-        hdr.className = "flex items-center justify-between gap-2";
-        hdr.innerHTML = '<span class="font-display text-xs font-bold uppercase text-[#6E2C26]">' + escapeHtml(grp.label) + '</span>';
+        const header = document.createElement("div");
+        header.className = "flex items-center justify-between gap-2";
 
-        const toggle = document.createElement("button");
-        toggle.type = "button";
-        toggle.className = "btn-scroll px-2 py-0.5 text-[11px] font-bold";
-        toggle.textContent = collapsed ? "+ Expandir" : "− Colapsar";
-        toggle.addEventListener("click", () => {
-          if (collapsedGroups.has(grp.id)) collapsedGroups.delete(grp.id);
-          else collapsedGroups.add(grp.id);
-          renderSubfamilyGroups();
+        const title = document.createElement("span");
+        title.className = "text-xs font-bold uppercase tracking-wider text-[#6E2C26]";
+        title.textContent = grp.label + " (" + items.length + ")";
+        header.appendChild(title);
+
+        const toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "btn-vintage px-2.5 py-1 text-[11px] font-bold shrink-0";
+        toggleBtn.textContent = isCollapsed ? "+ Expandir" : "− Colapsar";
+        toggleBtn.addEventListener("click", function () {
+          if (collapsedSubfamilyGroups.has(grp.id)) collapsedSubfamilyGroups.delete(grp.id);
+          else collapsedSubfamilyGroups.add(grp.id);
+          renderSubfamilyNav();
         });
-        hdr.appendChild(toggle);
-        panel.appendChild(hdr);
+        header.appendChild(toggleBtn);
+        groupBox.appendChild(header);
 
         const note = document.createElement("p");
-        note.className = "text-[11px] italic text-[#5C4630]";
+        note.className = "text-[11px] text-[#5C4936] italic";
         note.textContent = grp.note;
-        panel.appendChild(note);
+        groupBox.appendChild(note);
 
-        if (!collapsed) {
-          const wrap = document.createElement("div");
-          wrap.className = "flex flex-wrap gap-1.5";
-          list.forEach((sf) => {
+        if (!isCollapsed) {
+          const chipsWrap = document.createElement("div");
+          chipsWrap.className = "flex flex-wrap gap-2 pt-1";
+          items.forEach((sf) => {
             const btn = document.createElement("button");
             btn.type = "button";
-            btn.className = "chip-branch px-2.5 py-1 text-xs font-semibold " + (activeSubfamilyId === sf.id ? "active" : "");
+            btn.className = "subfamily-chip px-3 py-1.5 text-xs font-semibold " + (activeView === sf.id ? "active" : "");
             btn.textContent = sf.title;
-            btn.addEventListener("click", () => {
-              activeSubfamilyId = sf.id;
-              renderSubfamilyGroups();
-              renderTree();
-              document.getElementById("treeCanvas").scrollIntoView({ behavior: "smooth", block: "start" });
+            btn.addEventListener("click", function () {
+              activeView = sf.id;
+              renderSubfamilyNav();
+              renderStage();
+              document.getElementById("treeStage").scrollIntoView({ behavior: "smooth", block: "start" });
             });
-            wrap.appendChild(btn);
+            chipsWrap.appendChild(btn);
           });
-          panel.appendChild(wrap);
+          groupBox.appendChild(chipsWrap);
         }
-        host.appendChild(panel);
+
+        nav.appendChild(groupBox);
       });
     }
 
-    function renderTree() {
-      const container = document.getElementById("treeContent");
-      container.innerHTML = "";
-      if (!Object.keys(PEOPLE).length) return;
+    function findUnionsForSubfamily(sf) {
+      const matched = new Map();
 
-      if (activeSubfamilyId) {
-        const sf = SUBFAMILIAS.find((s) => s.id === activeSubfamilyId);
-        if (sf) {
-          const hdr = document.createElement("div");
-          hdr.className = "text-center border-b border-[#8B6914]/35 pb-3";
-          hdr.innerHTML =
-            '<h2 class="font-display text-2xl font-bold text-[#2C2117]">' + escapeHtml(sf.title) + '</h2>' +
-            '<p class="italic text-[#5C4630]">' + escapeHtml(sf.subtitle) + '</p>';
-          container.appendChild(hdr);
+      (sf.exactPairs || []).forEach(([a, b]) => {
+        const key = pairKey(a, b);
+        const found = UNIONS.find((u) => u.partners.length === 2 && pairKey(u.partners[0], u.partners[1]) === key);
+        if (found) matched.set(found.id, found);
+      });
 
-          const matched = new Map();
-          (sf.exactPairs || []).forEach(([a, b]) => {
-            const k = pairKey(a, b);
-            const u = UNIONS.find((x) => x.partners.length === 2 && pairKey(x.partners[0], x.partners[1]) === k);
-            if (u) matched.set(u.id, u);
+      (sf.partnerIds || []).forEach((pid) => {
+        UNIONS.forEach((u) => {
+          if (u.partners.includes(pid)) matched.set(u.id, u);
+        });
+      });
+
+      return Array.from(matched.values());
+    }
+
+    function renderStage() {
+      const stage = document.getElementById("treeStage");
+      stage.innerHTML = "";
+      stage.classList.remove("fade-in-sheet");
+      void stage.offsetWidth;
+      stage.classList.add("fade-in-sheet");
+
+      if (Object.keys(PEOPLE).length === 0) return;
+
+      if (activeView === "inicio") {
+        const titleBlock = document.createElement("div");
+        titleBlock.className = "border-b border-[#8C6B32]/35 pb-3 mb-5";
+        titleBlock.innerHTML =
+          '<p class="text-[11px] uppercase tracking-[0.24em] text-[#8C6B32] font-bold">Vista Inicial · Rama Troncal</p>' +
+          '<h2 class="text-2xl sm:text-3xl font-bold text-[#2C2219]">Alexander José Cornejo Piña</h2>' +
+          '<p class="text-sm text-[#5C4936] italic">Padres, hermana, pareja e hijas como punto de partida del linaje</p>';
+        stage.appendChild(titleBlock);
+
+        const padresUnion = UNIONS.find((u) => u.partners.includes("P002") && u.partners.includes("P003"));
+        const alexUnion = UNIONS.find((u) => u.partners.includes("P001") && u.partners.includes("P005"));
+        const zoiretUnion = UNIONS.find((u) => u.partners.includes("P004"));
+
+        if (padresUnion) stage.appendChild(createUnionBlock(padresUnion));
+
+        const subBranch = document.createElement("div");
+        subBranch.className = "branch-children mt-4 space-y-4";
+
+        if (alexUnion) {
+          const item = document.createElement("div");
+          item.className = "branch-item";
+          item.appendChild(createUnionBlock(alexUnion));
+          subBranch.appendChild(item);
+        }
+
+        if (zoiretUnion) {
+          const item = document.createElement("div");
+          item.className = "branch-item";
+          item.appendChild(createUnionBlock(zoiretUnion));
+          subBranch.appendChild(item);
+        }
+
+        stage.appendChild(subBranch);
+        return;
+      }
+
+      const sf = SUBFAMILIAS.find((item) => item.id === activeView);
+      if (!sf) return;
+
+      const titleBlock = document.createElement("div");
+      titleBlock.className = "border-b border-[#8C6B32]/35 pb-3 mb-5";
+      titleBlock.innerHTML =
+        '<p class="text-[11px] uppercase tracking-[0.24em] text-[#8C6B32] font-bold">Subfamilia Seleccionada</p>' +
+        '<h2 class="text-2xl sm:text-3xl font-bold text-[#2C2219]">' + escapeHtml(sf.title) + '</h2>' +
+        '<p class="text-sm text-[#5C4936] italic">' + escapeHtml(sf.subtitle) + '</p>';
+      stage.appendChild(titleBlock);
+
+      const listWrap = document.createElement("div");
+      listWrap.className = "space-y-4";
+
+      const unions = findUnionsForSubfamily(sf);
+      unions.forEach((u) => {
+        const block = createUnionBlock(u);
+        if (block) listWrap.appendChild(block);
+      });
+
+      if (sf.singleIds && sf.singleIds.length > 0) {
+        const validSingles = sf.singleIds.filter((pid) => PEOPLE[pid]);
+        if (validSingles.length > 0) {
+          const singleBox = document.createElement("div");
+          singleBox.className = "union-box p-3.5 sm:p-4 space-y-2.5";
+          const singleTitle = document.createElement("div");
+          singleTitle.className = "text-xs font-bold uppercase tracking-wider text-[#6B5335]";
+          singleTitle.textContent = "Otros integrantes de esta rama";
+          singleBox.appendChild(singleTitle);
+
+          const row = document.createElement("div");
+          row.className = "flex flex-wrap gap-2.5";
+          validSingles.forEach((pid) => {
+            const card = createPersonCard(pid);
+            if (card) row.appendChild(card);
           });
-          (sf.partnerIds || []).forEach((pid) => {
-            UNIONS.forEach((u) => { if (u.partners.includes(pid)) matched.set(u.id, u); });
-          });
-
-          const list = document.createElement("div");
-          list.className = "space-y-4";
-          matched.forEach((u) => list.appendChild(createUnionCard(u)));
-          if (sf.singleIds && sf.singleIds.length) {
-            const extra = document.createElement("div");
-            extra.className = "union-cluster p-3.5 flex flex-wrap gap-2.5 justify-center";
-            sf.singleIds.forEach((id) => { const c = createCartouche(id, { focusAction: true }); if (c) extra.appendChild(c); });
-            list.appendChild(extra);
-          }
-          container.appendChild(list);
-          return;
+          singleBox.appendChild(row);
+          listWrap.appendChild(singleBox);
         }
       }
 
-      const focus = PEOPLE[focusPersonId] || PEOPLE["P001"];
-      if (!focus) return;
-
-      const hdr = document.createElement("div");
-      hdr.className = "text-center border-b border-[#8B6914]/35 pb-3";
-      hdr.innerHTML =
-        '<p class="font-display text-xs uppercase tracking-[0.2em] text-[#8B6914] font-bold">Enfoque del Roble</p>' +
-        '<h2 class="font-display text-2xl sm:text-3xl font-bold text-[#2C2117]">' + escapeHtml(focus.name) + '</h2>';
-      container.appendChild(hdr);
-
-      // Nivel 1: Padres (si existen)
-      if (focus.father || focus.mother) {
-        const parentsUnion = UNIONS.find((u) =>
-          (focus.father && focus.mother && u.partners.includes(focus.father) && u.partners.includes(focus.mother))
-        ) || {
-          id: "parents-" + focus.id,
-          kind: "active",
-          label: "Padres",
-          partners: [focus.father, focus.mother].filter((id) => id && PEOPLE[id]),
-          children: [focus.id]
-        };
-        container.appendChild(createUnionCard(parentsUnion));
+      if (listWrap.children.length === 0) {
+        listWrap.innerHTML = '<p class="text-sm text-[#5C4936] italic">No se encontraron uniones registradas para esta subfamilia en el CSV actual.</p>';
       }
 
-      // Nivel 2: Uniones de la persona enfocada (actual y anteriores)
-      const myUnions = UNIONS.filter((u) => u.partners.includes(focus.id));
-      if (myUnions.length) {
-        const branch = document.createElement("div");
-        branch.className = "descent-trunk space-y-4";
-        myUnions.forEach((u) => branch.appendChild(createUnionCard(u)));
-        container.appendChild(branch);
-      }
-
-      // Contexto de hermana troncal cuando el enfoque es P001
-      if (focus.id === "P001" && PEOPLE["P004"]) {
-        const siblingBox = document.createElement("div");
-        siblingBox.className = "union-cluster p-3.5 space-y-2";
-        siblingBox.innerHTML = '<div class="font-display text-xs uppercase tracking-wider text-[#6E2C26] font-bold text-center">Rama fraterna enlazada</div>';
-        const row = document.createElement("div");
-        row.className = "flex justify-center";
-        const c = createCartouche("P004", { tag: "Hermana", focusAction: true });
-        if (c) row.appendChild(c);
-        siblingBox.appendChild(row);
-        container.appendChild(siblingBox);
-      }
+      stage.appendChild(listWrap);
     }
 
+    /* ------------------------------------------------------------------
+     * FICHA MODAL NAVEGABLE (4 NIVELES DE ASCENDENCIA Y DESCENDENCIA)
+     * ------------------------------------------------------------------ */
     function openPersonModal(personId) {
       const p = PEOPLE[personId];
       if (!p) return;
 
-      const portrait = document.getElementById("modalPortrait");
-      portrait.innerHTML = "";
-      portrait.appendChild(createPortrait(p, true));
+      const avatarHost = document.getElementById("modalAvatarHost");
+      avatarHost.innerHTML = "";
+      avatarHost.appendChild(createAvatarNode(p, "medallion-lg"));
 
-      document.getElementById("modalBranchTag").textContent = p.branch || "Linaje familiar";
+      document.getElementById("modalIdBadge").textContent = p.branch || "Registro familiar";
       document.getElementById("modalName").textContent = p.name;
+      document.getElementById("modalSubtitle").textContent = "Ficha genealógica · Solo lectura";
       document.getElementById("modalBranch").textContent = p.branch || "No especificada";
-      document.getElementById("modalBirth").textContent = [p.birthDate, p.birthPlace].filter(Boolean).join(" · ") || "No registrado";
+      document.getElementById("modalBirthDate").textContent = p.birthDate || "No registrada";
+      document.getElementById("modalBirthPlace").textContent = p.birthPlace || "No registrado";
       document.getElementById("modalNotes").textContent = p.notes || "Sin notas adicionales.";
 
-      // Ascendencia de 4 niveles
-      const ancHost = document.getElementById("modalAncestry");
-      ancHost.innerHTML = "";
-      const ancLabels = ["Padres", "Abuelos", "Bisabuelos", "Tatarabuelos"];
-      let frontier = [personId];
-      const visitedAnc = new Set([personId]);
-      let anyAnc = false;
-      for (let i = 0; i < 4; i++) {
-        const next = [];
-        frontier.forEach((id) => {
-          const cur = PEOPLE[id];
+      // Ascendencia: Padres, Abuelos, Bisabuelos, Tatarabuelos
+      const ancestryBox = document.getElementById("modalAncestry");
+      ancestryBox.innerHTML = "";
+      const ancestorLevels = [
+        { label: "Padres", ids: [] },
+        { label: "Abuelos", ids: [] },
+        { label: "Bisabuelos", ids: [] },
+        { label: "Tatarabuelos", ids: [] }
+      ];
+
+      let currentAnc = [personId];
+      const seenAnc = new Set([personId]);
+      for (let lvl = 0; lvl < ancestorLevels.length; lvl++) {
+        const nextLevel = [];
+        currentAnc.forEach((curId) => {
+          const cur = PEOPLE[curId];
           if (!cur) return;
-          [cur.father, cur.mother].forEach((pid) => {
-            if (pid && PEOPLE[pid] && !visitedAnc.has(pid)) {
-              visitedAnc.add(pid);
-              next.push(pid);
-            }
-          });
+          if (cur.father && PEOPLE[cur.father] && !seenAnc.has(cur.father)) {
+            seenAnc.add(cur.father);
+            nextLevel.push(cur.father);
+          }
+          if (cur.mother && PEOPLE[cur.mother] && !seenAnc.has(cur.mother)) {
+            seenAnc.add(cur.mother);
+            nextLevel.push(cur.mother);
+          }
         });
-        if (next.length) {
-          anyAnc = true;
+        ancestorLevels[lvl].ids = nextLevel;
+        currentAnc = nextLevel;
+        if (nextLevel.length === 0) break;
+      }
+
+      if (!ancestorLevels.some((l) => l.ids.length > 0)) {
+        ancestryBox.innerHTML = '<span class="text-xs text-[#5C4936] italic">Raíz ancestral en el registro actual.</span>';
+      } else {
+        ancestorLevels.forEach((lvl) => {
+          if (lvl.ids.length === 0) return;
           const row = document.createElement("div");
-          row.innerHTML = '<div class="text-[11px] font-bold uppercase text-[#8B6914] mb-1">' + ancLabels[i] + '</div>';
+          row.className = "space-y-1";
+          const lbl = document.createElement("div");
+          lbl.className = "text-[11px] font-bold uppercase tracking-wider text-[#6B5335]";
+          lbl.textContent = lvl.label + " (" + lvl.ids.length + ")";
+          row.appendChild(lbl);
+
           const btns = document.createElement("div");
           btns.className = "flex flex-wrap gap-1.5";
-          next.forEach((pid) => {
-            const b = document.createElement("button");
-            b.type = "button";
-            b.className = "btn-scroll px-2.5 py-1 text-xs font-semibold";
-            b.textContent = PEOPLE[pid].name;
-            b.addEventListener("click", () => openPersonModal(pid));
-            btns.appendChild(b);
+          lvl.ids.forEach((aid) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn-vintage px-2.5 py-1.5 text-xs font-semibold";
+            btn.textContent = PEOPLE[aid].name;
+            btn.addEventListener("click", function () { openPersonModal(aid); });
+            btns.appendChild(btn);
           });
           row.appendChild(btns);
-          ancHost.appendChild(row);
-        }
-        frontier = next;
-      }
-      if (!anyAnc) ancHost.innerHTML = '<span class="text-xs italic text-[#5C4630]">Sin ascendencia registrada.</span>';
-
-      // Uniones por pareja
-      const uHost = document.getElementById("modalUnions");
-      uHost.innerHTML = "";
-      const myU = UNIONS.filter((u) => u.partners.includes(personId));
-      if (!myU.length) {
-        uHost.innerHTML = '<span class="text-xs italic text-[#5C4630]">Sin uniones registradas.</span>';
-      } else {
-        myU.forEach((u) => {
-          const card = document.createElement("div");
-          card.className = "border border-[#8B6914]/40 rounded-lg p-2.5 bg-[#F6ECD6] space-y-1.5";
-          const partners = u.partners.filter((id) => id !== personId && PEOPLE[id]).map((id) => PEOPLE[id].name).join(", ");
-          card.innerHTML = '<div class="text-xs font-bold text-[#2C2117]">' + escapeHtml(u.label) + (partners ? ": " + escapeHtml(partners) : "") + '</div>';
-          const ch = document.createElement("div");
-          ch.className = "flex flex-wrap gap-1.5";
-          if (!u.children.length) ch.innerHTML = '<span class="text-xs italic text-[#5C4630]">Sin hijos en esta unión.</span>';
-          u.children.forEach((cid) => {
-            if (!PEOPLE[cid]) return;
-            const b = document.createElement("button");
-            b.type = "button";
-            b.className = "btn-scroll px-2.5 py-1 text-xs font-semibold";
-            b.textContent = PEOPLE[cid].name;
-            b.addEventListener("click", () => openPersonModal(cid));
-            ch.appendChild(b);
-          });
-          card.appendChild(ch);
-          uHost.appendChild(card);
+          ancestryBox.appendChild(row);
         });
       }
 
-      // Descendencia extendida de 4 niveles
-      const dHost = document.getElementById("modalDescendants");
-      dHost.innerHTML = "";
-      const descLabels = ["Hijos", "Nietos", "Bisnietos", "Tataranietos"];
-      let dFrontier = [personId];
-      const visitedDesc = new Set([personId]);
-      let anyDesc = false;
-      for (let i = 0; i < 4; i++) {
-        const next = [];
-        dFrontier.forEach((id) => {
+      // Uniones y descendencia agrupada por cada pareja
+      const unionsBox = document.getElementById("modalUnionsAndChildren");
+      unionsBox.innerHTML = "";
+      const myUnions = UNIONS.filter((u) => u.partners.includes(personId));
+
+      if (myUnions.length === 0) {
+        unionsBox.innerHTML = '<span class="text-xs text-[#5C4936] italic">Sin uniones ni descendencia registradas.</span>';
+      } else {
+        myUnions.forEach((u) => {
+          const block = document.createElement("div");
+          block.className = "border border-[#8C6B32]/40 rounded-lg p-3 bg-[#F7F0DF] space-y-2";
+
+          const title = document.createElement("div");
+          title.className = "flex flex-wrap items-center gap-2";
+
+          const badge = document.createElement("span");
+          badge.className = "text-[10px] px-2 py-0.5 rounded-full font-bold " + (u.kind === "Ex-pareja" ? "badge-union-1" : "badge-union-2");
+          badge.textContent = u.label;
+          title.appendChild(badge);
+
+          u.partners.filter((pid) => pid !== personId && PEOPLE[pid]).forEach((opid) => {
+            const pBtn = document.createElement("button");
+            pBtn.type = "button";
+            pBtn.className = "text-xs font-bold text-[#6E2C26] underline cursor-pointer";
+            pBtn.textContent = PEOPLE[opid].name;
+            pBtn.addEventListener("click", function () { openPersonModal(opid); });
+            title.appendChild(pBtn);
+          });
+          block.appendChild(title);
+
+          const chRow = document.createElement("div");
+          chRow.className = "flex flex-wrap gap-1.5";
+          if (u.children.length === 0) {
+            chRow.innerHTML = '<span class="text-xs text-[#5C4936] italic">Sin hijos registrados en esta unión.</span>';
+          } else {
+            u.children.forEach((cid) => {
+              if (!PEOPLE[cid]) return;
+              const cBtn = document.createElement("button");
+              cBtn.type = "button";
+              cBtn.className = "btn-vintage px-2.5 py-1 text-xs font-semibold";
+              cBtn.textContent = PEOPLE[cid].name;
+              cBtn.addEventListener("click", function () { openPersonModal(cid); });
+              chRow.appendChild(cBtn);
+            });
+          }
+          block.appendChild(chRow);
+          unionsBox.appendChild(block);
+        });
+      }
+
+      // Descendencia extendida: Hijos, Nietos, Bisnietos, Tataranietos
+      const extDescBox = document.getElementById("modalExtendedDescendants");
+      extDescBox.innerHTML = "";
+      const descLevels = [
+        { label: "Hijos", ids: [] },
+        { label: "Nietos", ids: [] },
+        { label: "Bisnietos", ids: [] },
+        { label: "Tataranietos", ids: [] }
+      ];
+
+      let currentDesc = [personId];
+      const seenDesc = new Set([personId]);
+      for (let lvl = 0; lvl < descLevels.length; lvl++) {
+        const nextLevel = [];
+        currentDesc.forEach((curId) => {
           Object.values(PEOPLE).forEach((cand) => {
-            if ((cand.father === id || cand.mother === id) && !visitedDesc.has(cand.id)) {
-              visitedDesc.add(cand.id);
-              next.push(cand.id);
+            if ((cand.father === curId || cand.mother === curId) && !seenDesc.has(cand.id)) {
+              seenDesc.add(cand.id);
+              nextLevel.push(cand.id);
             }
           });
           UNIONS.forEach((u) => {
-            if (u.partners.includes(id)) {
+            if (u.partners.includes(curId)) {
               u.children.forEach((cid) => {
-                if (PEOPLE[cid] && !visitedDesc.has(cid)) {
-                  visitedDesc.add(cid);
-                  next.push(cid);
+                if (PEOPLE[cid] && !seenDesc.has(cid)) {
+                  seenDesc.add(cid);
+                  nextLevel.push(cid);
                 }
               });
             }
           });
         });
-        if (next.length) {
-          anyDesc = true;
+        descLevels[lvl].ids = nextLevel;
+        currentDesc = nextLevel;
+        if (nextLevel.length === 0) break;
+      }
+
+      if (!descLevels.some((l) => l.ids.length > 0)) {
+        extDescBox.innerHTML = '<span class="text-xs text-[#5C4936] italic">Sin descendencia registrada en el árbol.</span>';
+      } else {
+        descLevels.forEach((lvl) => {
+          if (lvl.ids.length === 0) return;
           const row = document.createElement("div");
-          row.innerHTML = '<div class="text-[11px] font-bold uppercase text-[#4A5A3A] mb-1">' + descLabels[i] + '</div>';
+          row.className = "space-y-1";
+          const lbl = document.createElement("div");
+          lbl.className = "text-[11px] font-bold uppercase tracking-wider text-[#4A5238]";
+          lbl.textContent = lvl.label + " (" + lvl.ids.length + ")";
+          row.appendChild(lbl);
+
           const btns = document.createElement("div");
           btns.className = "flex flex-wrap gap-1.5";
-          next.forEach((pid) => {
-            const b = document.createElement("button");
-            b.type = "button";
-            b.className = "btn-scroll px-2.5 py-1 text-xs font-semibold";
-            b.textContent = PEOPLE[pid].name;
-            b.addEventListener("click", () => openPersonModal(pid));
-            btns.appendChild(b);
+          lvl.ids.forEach((did) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn-vintage px-2.5 py-1.5 text-xs font-semibold";
+            btn.textContent = PEOPLE[did].name;
+            btn.addEventListener("click", function () { openPersonModal(did); });
+            btns.appendChild(btn);
           });
           row.appendChild(btns);
-          dHost.appendChild(row);
-        }
-        dFrontier = next;
+          extDescBox.appendChild(row);
+        });
       }
-      if (!anyDesc) dHost.innerHTML = '<span class="text-xs italic text-[#5C4630]">Sin descendencia registrada.</span>';
 
       document.getElementById("personModal").classList.remove("hidden");
     }
 
-    document.getElementById("refreshBtn").addEventListener("click", loadLiveData);
-    document.getElementById("homeBtn").addEventListener("click", () => {
-      focusPersonId = "P001";
-      activeSubfamilyId = null;
-      renderSubfamilyGroups();
-      renderTree();
-    });
-    document.getElementById("expandAllBtn").addEventListener("click", () => {
-      collapsedUnions.clear();
-      renderTree();
-    });
-    document.getElementById("collapseAllBtn").addEventListener("click", () => {
-      UNIONS.forEach((u) => { if (u.children.length) collapsedUnions.add(u.id); });
-      renderTree();
-    });
-    document.getElementById("closeModalBtn").addEventListener("click", () => document.getElementById("personModal").classList.add("hidden"));
-    document.getElementById("personModal").addEventListener("click", (e) => {
-      if (e.target === e.currentTarget) e.currentTarget.classList.add("hidden");
-    });
+    /* ------------------------------------------------------------------
+     * INICIALIZACIÓN DE EVENTOS
+     * ------------------------------------------------------------------ */
+    function initEvents() {
+      document.getElementById("refreshDataBtn").addEventListener("click", loadLiveData);
 
-    const searchInput = document.getElementById("searchInput");
-    const searchResults = document.getElementById("searchResults");
-    searchInput.addEventListener("input", () => {
-      const q = norm(searchInput.value);
-      if (!q) { searchResults.classList.add("hidden"); return; }
-      const matches = Object.values(PEOPLE).filter((p) => norm(p.name).includes(q) || norm(p.branch).includes(q)).slice(0, 12);
-      searchResults.innerHTML = matches.length ? "" : '<div class="p-3 text-sm italic text-[#5C4630]">Sin coincidencias.</div>';
-      matches.forEach((p) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "w-full text-left px-3.5 py-2 hover:bg-[#EFE2C6] border-b border-[#8B6914]/20 flex justify-between gap-2 text-sm cursor-pointer";
-        b.innerHTML = '<span class="font-bold">' + escapeHtml(p.name) + '</span><span class="italic text-[#8B6914]">' + escapeHtml(p.branch || "") + '</span>';
-        b.addEventListener("click", () => {
-          searchResults.classList.add("hidden");
-          searchInput.value = "";
-          openPersonModal(p.id);
-        });
-        searchResults.appendChild(b);
+      document.getElementById("homeViewBtn").addEventListener("click", function () {
+        activeView = "inicio";
+        renderSubfamilyNav();
+        renderStage();
       });
-      searchResults.classList.remove("hidden");
-    });
 
-    document.addEventListener("click", (e) => {
-      if (!e.target.closest("#searchInput") && !e.target.closest("#searchResults")) searchResults.classList.add("hidden");
-    });
+      document.getElementById("expandAllBtn").addEventListener("click", function () {
+        collapsedUnions.clear();
+        renderStage();
+      });
 
+      document.getElementById("collapseAllBtn").addEventListener("click", function () {
+        UNIONS.forEach((u) => {
+          if (u.children.length > 0) collapsedUnions.add(u.id);
+        });
+        renderStage();
+      });
+
+      document.getElementById("closeModalBtn").addEventListener("click", function () {
+        document.getElementById("personModal").classList.add("hidden");
+      });
+
+      document.getElementById("personModal").addEventListener("click", function (e) {
+        if (e.target === this) this.classList.add("hidden");
+      });
+
+      const searchInput = document.getElementById("searchInput");
+      const searchResults = document.getElementById("searchResults");
+
+      searchInput.addEventListener("input", function () {
+        const q = normalizeText(this.value);
+        if (!q) {
+          searchResults.classList.add("hidden");
+          return;
+        }
+
+        const matches = Object.values(PEOPLE)
+          .filter((p) =>
+            normalizeText(p.name).includes(q) ||
+            normalizeText(p.id).includes(q) ||
+            normalizeText(p.branch).includes(q)
+          )
+          .slice(0, 14);
+
+        searchResults.innerHTML = "";
+        if (matches.length === 0) {
+          searchResults.innerHTML = '<div class="p-3 text-sm text-[#5C4936] italic">Sin coincidencias.</div>';
+        } else {
+          matches.forEach((p) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "w-full text-left px-3.5 py-2.5 hover:bg-[#EDE3CC] border-b border-[#8C6B32]/20 flex items-center justify-between gap-2 text-sm cursor-pointer";
+            btn.innerHTML =
+              '<span class="font-bold text-[#2C2219]">' + escapeHtml(p.name) + '</span>' +
+              '<span class="text-xs text-[#8C6B32] italic shrink-0">' + escapeHtml(p.branch || "Familiar") + '</span>';
+            btn.addEventListener("click", function () {
+              searchResults.classList.add("hidden");
+              searchInput.value = "";
+              openPersonModal(p.id);
+            });
+            searchResults.appendChild(btn);
+          });
+        }
+        searchResults.classList.remove("hidden");
+      });
+
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest("#searchInput") && !e.target.closest("#searchResults")) {
+          searchResults.classList.add("hidden");
+        }
+      });
+    }
+
+    initEvents();
     loadLiveData();
   </script>
 </body>
